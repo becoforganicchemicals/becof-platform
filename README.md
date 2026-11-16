@@ -154,7 +154,7 @@ The frontend uses the generated Cloud client at `src/integrations/supabase/clien
 ### Install and start
 
 ```bash
-git clone <connected-repository-url>
+git clone https://github.com/b3njaminbaya/becof-platform.git
 cd becof-platform
 npm install
 ```
