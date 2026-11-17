@@ -197,7 +197,7 @@ Payment, email, and privileged backend credentials belong in the managed backend
 - Resend API key and administrator email configuration for transactional messages.
 - Platform-provided backend URL and keys used by Edge Functions.
 
-Never expose a service-role key or other privileged secret in browser code. The M-Pesa callback is configured without JWT verification because Safaricom's callback does not include a platform auth header; protect that integration using its callback-specific validation and server-side handling.
+Never expose a service-role key or other privileged secret in browser code. The M-Pesa callback is configured without JWT verification because Safaricom's callback does not include a platform auth header. It is therefore a public endpoint; review its callback-handling safeguards before changing or deploying it.
 
 ### Backend changes
 
