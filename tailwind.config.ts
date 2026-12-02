@@ -2,7 +2,6 @@ import type { Config } from "tailwindcss";
 import typography from "@tailwindcss/typography";
 
 export default {
-  darkMode: ["class"],
   content: ["./pages/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}", "./app/**/*.{ts,tsx}", "./src/**/*.{ts,tsx}"],
   prefix: "",
   theme: {
@@ -16,9 +15,13 @@ export default {
       },
     },
     extend: {
+      // Matches the company's documents (valuation memo): Caladea headings,
+      // Lato body. Carlito, the memo's body font, is derived from Lato.
+      // Loaded in index.html. Lato ships 300/400/700/900 only, so
+      // font-medium renders as 400 and font-semibold as 700.
       fontFamily: {
-        sans: ["Poppins", "system-ui", "sans-serif"],
-        heading: ["Poppins", "system-ui", "sans-serif"],
+        sans: ["Lato", "system-ui", "sans-serif"],
+        heading: ["Caladea", "Georgia", "serif"],
       },
       colors: {
         border: "hsl(var(--border))",
@@ -45,6 +48,20 @@ export default {
         accent: {
           DEFAULT: "hsl(var(--accent))",
           foreground: "hsl(var(--accent-foreground))",
+        },
+        // Status colours: use these (or <StatusBadge>) for success / warning /
+        // info / error states, never raw Tailwind palettes like green-600.
+        success: {
+          DEFAULT: "hsl(var(--success))",
+          foreground: "hsl(var(--success-foreground))",
+        },
+        warning: {
+          DEFAULT: "hsl(var(--warning))",
+          foreground: "hsl(var(--warning-foreground))",
+        },
+        info: {
+          DEFAULT: "hsl(var(--info))",
+          foreground: "hsl(var(--info-foreground))",
         },
         earth: {
           DEFAULT: "hsl(var(--earth))",

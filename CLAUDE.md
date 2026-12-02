@@ -34,6 +34,43 @@ so its left and right edges line up with the logo and the "Shop Now" button in t
 should line up with the navbar's logo (left) and "Shop Now" button (right), and at 390 px wide
 nothing should scroll sideways.
 
+## Design system: one look across the whole site
+
+Public pages, account, checkout, distributor, affiliate and admin all share one theme. Tokens
+live in `src/index.css` and `tailwind.config.ts`. There is **no dark mode** — don't add `dark:`
+classes or a `.dark` theme.
+
+**Fonts** — they match the company's documents (the valuation memo):
+- `font-heading` = **Caladea** (serif) — every `h1`–`h6` gets it automatically.
+- `font-sans` = **Lato** — body text and all interface text (the default).
+- `font-mono` only for order numbers, M-Pesa codes, referral links and similar codes.
+- No other fonts, and never `style={{ fontFamily }}`. Lato has no 500/600 weights:
+  `font-medium` renders as regular and `font-semibold` as bold.
+
+**Colours** — use theme tokens only, never raw Tailwind palettes (`green-600`, `emerald-50`,
+`red-500`, `amber-…`, `gray-…`) or hex values:
+- Brand: `primary` (deep green), `secondary` (leaf green), `earth` (the memo's brown).
+- Neutrals: `foreground`, `muted-foreground`, `muted`, `border`, `card`, `background`.
+- States: `success`, `warning`, `info`, `destructive`. Tinted chips use
+  `bg-success/10 text-success border-success/20` (same pattern for the others), or `<StatusBadge>`.
+- Exception: third-party brand colours (WhatsApp, Facebook, Instagram, LinkedIn) on their own buttons.
+- Don't fade text below `text-muted-foreground` (no `/40`, `/50` on text) — it fails contrast.
+
+**Shape and depth**
+- Corners: `rounded-md` buttons and form fields · `rounded-2xl` cards, panels, dialogs ·
+  `rounded-full` pills, badges, avatars · `rounded-3xl` only for large feature imagery.
+- Shadows: `shadow-sm` at rest, `shadow-lg` on hover or for floating layers. No others.
+- Cards: use `<Card>` (or `bg-card border border-border rounded-2xl shadow-sm`).
+
+**Headings and page headers**
+- Public pages open with `<PageHeader>` (eyebrow, serif title, intro, soft band) — one style.
+- Eyebrow labels: the `.eyebrow` class (small spaced capitals in `earth` brown).
+- Admin pages: one `h1` per page, `text-2xl font-bold`.
+
+**Accessibility**
+- Every icon-only button needs an `aria-label`.
+- Every image needs `alt` (empty `alt=""` only if purely decorative).
+
 ## Products, pack sizes and units
 
 - Each product is sold in its own unit — `products.unit` is `L`, `kg` or `g`. Pack sizes

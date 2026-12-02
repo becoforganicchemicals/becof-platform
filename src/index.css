@@ -1,9 +1,14 @@
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
+/* Fonts (Caladea + Lato) are loaded with <link> tags in index.html, not
+   @import here, so the browser can fetch them in parallel with this file. */
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/* Becof design tokens — the one theme for the whole site (public pages,
+   account, distributor, affiliate and admin). See "Design system" in
+   CLAUDE.md. There is no dark mode. Every text colour here passes WCAG AA
+   (4.5:1) on white, on --background and on its own 10% tint. */
 @layer base {
   :root {
     --background: 150 14% 96%;
@@ -15,86 +20,56 @@
     --popover: 0 0% 100%;
     --popover-foreground: 143 30% 12%;
 
+    /* Brand */
     --primary: 143 55% 27%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 130 44% 44%;
+    --secondary: 130 50% 33%;
     --secondary-foreground: 0 0% 100%;
 
-    --muted: 150 10% 92%;
-    --muted-foreground: 143 10% 45%;
-
-    --accent: 189 33% 53%;
-    --accent-foreground: 0 0% 100%;
-
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 100%;
-
+    /* The memo's brown: eyebrows, accents. */
     --earth: 29 52% 36%;
     --earth-foreground: 0 0% 100%;
 
-    --impact: 189 33% 53%;
+    --accent: 189 40% 36%;
+    --accent-foreground: 0 0% 100%;
+
+    --impact: 189 40% 36%;
     --impact-foreground: 0 0% 100%;
+
+    /* Neutrals */
+    --muted: 150 10% 92%;
+    --muted-foreground: 143 10% 40%;
+
+    /* Status */
+    --success: 145 63% 28%;
+    --success-foreground: 0 0% 100%;
+
+    --warning: 32 90% 33%;
+    --warning-foreground: 0 0% 100%;
+
+    --info: 205 70% 36%;
+    --info-foreground: 0 0% 100%;
+
+    --destructive: 0 70% 45%;
+    --destructive-foreground: 0 0% 100%;
 
     --border: 150 14% 89%;
     --input: 150 14% 89%;
     --ring: 143 55% 27%;
 
+    /* Radius scale: rounded-md (10px) buttons and fields, rounded-2xl (16px)
+       cards and panels, rounded-full pills and badges. */
     --radius: 0.75rem;
 
     --sidebar-background: 0 0% 98%;
-    --sidebar-foreground: 240 5.3% 26.1%;
+    --sidebar-foreground: 143 30% 12%;
     --sidebar-primary: 143 55% 27%;
-    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 150 10% 95%;
     --sidebar-accent-foreground: 143 30% 12%;
     --sidebar-border: 150 14% 91%;
     --sidebar-ring: 143 55% 27%;
-  }
-
-  .dark {
-    --background: 143 30% 6%;
-    --foreground: 150 14% 96%;
-
-    --card: 143 25% 10%;
-    --card-foreground: 150 14% 96%;
-
-    --popover: 143 25% 10%;
-    --popover-foreground: 150 14% 96%;
-
-    --primary: 130 44% 44%;
-    --primary-foreground: 0 0% 100%;
-
-    --secondary: 143 55% 27%;
-    --secondary-foreground: 0 0% 100%;
-
-    --muted: 143 20% 15%;
-    --muted-foreground: 150 10% 60%;
-
-    --accent: 189 33% 45%;
-    --accent-foreground: 0 0% 100%;
-
-    --destructive: 0 62% 30%;
-    --destructive-foreground: 0 0% 100%;
-
-    --earth: 29 52% 36%;
-    --earth-foreground: 0 0% 100%;
-
-    --impact: 189 33% 53%;
-    --impact-foreground: 0 0% 100%;
-
-    --border: 143 20% 18%;
-    --input: 143 20% 18%;
-    --ring: 130 44% 44%;
-
-    --sidebar-background: 143 25% 8%;
-    --sidebar-foreground: 150 14% 90%;
-    --sidebar-primary: 130 44% 44%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 143 20% 15%;
-    --sidebar-accent-foreground: 150 14% 90%;
-    --sidebar-border: 143 20% 18%;
-    --sidebar-ring: 130 44% 44%;
   }
 }
 
@@ -109,6 +84,13 @@
 
   h1, h2, h3, h4, h5, h6 {
     @apply font-heading;
+  }
+}
+
+@layer components {
+  /* Small spaced capitals above a heading, as in the company documents. */
+  .eyebrow {
+    @apply text-xs font-bold uppercase tracking-[0.2em] text-earth;
   }
 }
 
