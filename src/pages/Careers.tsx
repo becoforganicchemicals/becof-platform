@@ -15,6 +15,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import SEO from "@/components/SEO";
 import { fetchJobPositions } from "@/lib/publicData";
 import { getPrerendered } from "@/lib/prerenderData";
+import PageHeader from "@/components/shared/PageHeader";
 
 const Careers = () => {
   const { toast } = useToast();
@@ -80,16 +81,12 @@ const Careers = () => {
         description="Explore career opportunities at Becof Organic Chemicals. Join our team dedicated to sustainable agriculture and eco-friendly chemical solutions."
         url="https://www.becoforganicchemicals.com/careers"
       />
-      <section className="py-16">
-        <div className="container">
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-center mb-12">
-            <h1 className="text-4xl font-bold mb-4">Join Our Team</h1>
-            <p className="text-lg text-muted-foreground max-w-7xl mx-auto">
-              Help us revolutionize sustainable agriculture. Explore open positions and become part of the Becof family.
-            </p>
-          </motion.div>
-        </div>
-      </section>
+      <PageHeader
+        align="center"
+        eyebrow="Careers"
+        title="Join our team"
+        description="Help us revolutionise sustainable agriculture. Explore open positions and become part of the Becof family."
+      />
 
       {/* Why Join Becof */}
       <section className="py-20 bg-muted/30">
@@ -126,7 +123,7 @@ const Careers = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.1 }}
-                className="bg-card border border-border rounded-2xl p-6 hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
+                className="bg-card border border-border rounded-2xl p-6 hover:shadow-lg hover:-translate-y-1 transition-all duration-300"
               >
                 <h3 className="text-lg font-semibold mb-3">{item.title}</h3>
                 <p className="text-muted-foreground text-sm leading-relaxed">

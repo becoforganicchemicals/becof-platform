@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import SEO from "@/components/SEO";
 import { fetchLearnIndex } from "@/lib/publicData";
 import { getPrerendered } from "@/lib/prerenderData";
+import PageHeader from "@/components/shared/PageHeader";
 
 interface Category {
   id: string;
@@ -80,16 +81,11 @@ const Learn = () => {
       />
 
       {/* Hero */}
-      <section className="bg-gradient-to-br from-primary/5 to-primary/10 border-b border-primary/10 py-16">
-        <div className="container">
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-            <h1 className="text-4xl font-bold mb-3">Learning Hub</h1>
-            <p className="text-muted-foreground text-lg max-w-xl">
-              Knowledge and resources for sustainable agriculture — guides, research, and insights from the field.
-            </p>
-          </motion.div>
-        </div>
-      </section>
+      <PageHeader
+        eyebrow="Learn"
+        title="Learning Hub"
+        description="Knowledge and resources for sustainable agriculture — guides, research, and insights from the field."
+      />
 
       {/* Tabs + Articles */}
       <section className="py-12">
@@ -154,7 +150,7 @@ const Learn = () => {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: i * 0.08 }}
                     onClick={() => navigate(`/learn/${a.slug}`)}
-                    className="group bg-card rounded-xl border border-border p-6 hover:shadow-lg hover:border-primary/30 transition-all cursor-pointer flex flex-col"
+                    className="group bg-card rounded-2xl border border-border p-6 hover:shadow-lg hover:border-primary/30 transition-all cursor-pointer flex flex-col"
                   >
                     {/* Category badge */}
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium bg-primary/10 text-primary rounded-full w-fit mb-3 border border-primary/20">

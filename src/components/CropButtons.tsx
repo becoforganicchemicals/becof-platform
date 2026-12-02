@@ -30,7 +30,7 @@ const CropButtons = ({
             className={cn(
               "group flex items-center gap-2.5 sm:gap-3 min-h-[3.25rem] min-w-0 rounded-xl border-2 border-primary/20 bg-card px-3 sm:px-4 py-3",
               "text-[15px] sm:text-base font-semibold text-foreground shadow-sm transition-all",
-              "hover:border-primary hover:bg-primary/5 hover:shadow-md active:scale-[0.98]",
+              "hover:border-primary hover:bg-primary/5 hover:shadow-lg active:scale-[0.98]",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
             )}
           >

@@ -54,9 +54,9 @@ const FeaturedProducts = () => {
           className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-14"
         >
           <div>
-            <span className="inline-block px-3 py-1 text-xs font-semibold tracking-widest uppercase text-secondary bg-secondary/10 rounded-full mb-3">
+            <p className="eyebrow mb-3">
               Top Picks
-            </span>
+            </p>
             <h2 className="text-3xl md:text-4xl font-bold mb-2">Featured Products</h2>
             <p className="text-muted-foreground">Our most trusted solutions for sustainable farming</p>
           </div>
@@ -102,7 +102,7 @@ const FeaturedProducts = () => {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.07 }}
-                  className="group bg-card rounded-2xl border border-border overflow-hidden hover:shadow-xl hover:border-primary/30 transition-all duration-300 flex flex-col"
+                  className="group bg-card rounded-2xl border border-border overflow-hidden hover:shadow-lg hover:border-primary/30 transition-all duration-300 flex flex-col"
                 >
                   <Link to={`/products/${p.slug}`}>
                     <div className="relative aspect-[2/3] bg-gradient-to-br from-primary/8 to-secondary/8 overflow-hidden flex items-center justify-center">
@@ -140,7 +140,7 @@ const FeaturedProducts = () => {
                         {[1, 2, 3, 4, 5].map((s) => (
                           <Star
                             key={s}
-                            className={`h-3 w-3 ${s <= Math.round(p.average_rating!) ? "fill-earth text-earth" : "text-muted-foreground/30"}`}
+                            className={`h-3 w-3 ${s <= Math.round(p.average_rating!) ? "fill-earth text-earth" : "text-muted-foreground"}`}
                           />
                         ))}
                         <span className="text-xs font-medium text-muted-foreground ml-1">{p.average_rating.toFixed(1)}</span>

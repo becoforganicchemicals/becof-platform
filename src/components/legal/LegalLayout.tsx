@@ -2,6 +2,7 @@ import { ReactNode, useEffect, useState } from "react";
 import Layout from "@/components/layout/Layout";
 import { useLocation } from "react-router-dom";
 import SEO from "@/components/SEO";
+import PageHeader from "@/components/shared/PageHeader";
 import { SITE_URL } from "@/lib/structuredData";
 
 export interface LegalSection {
@@ -48,15 +49,14 @@ const LegalLayout = ({
   return (
     <Layout>
       <SEO title={title} description={description} url={`${SITE_URL}${pathname}`} />
-      <section className="py-10">
+      <PageHeader eyebrow="Legal" title={title} description={`Last updated: ${lastUpdated}`} />
+      <section className="py-12">
         <div className="container">
-          <h1 className="text-3xl md:text-4xl font-bold mb-2">{title}</h1>
-          <p className="text-sm text-muted-foreground mb-10">Last updated: {lastUpdated}</p>
 
           <div className="grid lg:grid-cols-4 gap-10">
             {/* Table of contents */}
             <aside className="lg:col-span-1 order-2 lg:order-1">
-              <div className="lg:sticky lg:top-24 bg-card border border-border rounded-xl p-4">
+              <div className="lg:sticky lg:top-24 bg-card border border-border rounded-2xl p-4">
                 <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-3">On this page</p>
                 <nav className="space-y-0.5 text-sm max-h-[70vh] overflow-y-auto">
                   {sections.map((s, i) => {
@@ -71,7 +71,7 @@ const LegalLayout = ({
                             : "border-transparent text-muted-foreground hover:text-primary"
                         }`}
                       >
-                        <span className={`text-xs shrink-0 w-5 ${isActive ? "text-primary" : "text-muted-foreground/60"}`}>{i + 1}.</span>
+                        <span className={`text-xs shrink-0 w-5 ${isActive ? "text-primary" : "text-muted-foreground"}`}>{i + 1}.</span>
                         <span>{s.title}</span>
                       </a>
                     );

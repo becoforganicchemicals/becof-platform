@@ -65,9 +65,9 @@ const WhatWeDo = () => (
         viewport={{ once: true }}
         className="text-center mb-16"
       >
-        <span className="inline-block px-3 py-1 text-xs font-semibold tracking-widest uppercase text-primary bg-primary/10 rounded-full mb-4">
+        <p className="eyebrow mb-4">
           Our Mission in Action
-        </span>
+        </p>
         <h2 className="text-3xl md:text-4xl font-bold mb-4">What We Do</h2>
         <p className="text-muted-foreground max-w-2xl mx-auto leading-relaxed">
           Becof Organic Chemicals is more than a product company. We are building an end-to-end
@@ -86,7 +86,7 @@ const WhatWeDo = () => (
           <motion.div
             key={item.title}
             variants={cardVariants}
-            className="group relative glass-card rounded-2xl p-7 hover:shadow-xl transition-all duration-300 border border-border hover:border-primary/30 flex flex-col gap-4"
+            className="group relative glass-card rounded-2xl p-7 hover:shadow-lg transition-all duration-300 border border-border hover:border-primary/30 flex flex-col gap-4"
           >
             <div className="flex items-start gap-4">
               <div className="shrink-0 w-12 h-12 rounded-xl bg-primary/10 group-hover:bg-primary/20 flex items-center justify-center transition-colors">

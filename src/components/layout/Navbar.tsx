@@ -97,24 +97,24 @@ const Navbar = () => {
         <div className="flex items-center gap-2">
           {/* Wishlist — authenticated only */}
           {user && (
-            <Link to="/wishlist">
-              <Button variant="ghost" size="icon">
+            <Button variant="ghost" size="icon" asChild>
+              <Link to="/wishlist" aria-label="Wishlist">
                 <Heart className="h-5 w-5" />
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           )}
 
           {/* Cart */}
-          <Link to="/cart">
-            <Button variant="ghost" size="icon" className="relative">
+          <Button variant="ghost" size="icon" className="relative" asChild>
+            <Link to="/cart" aria-label={itemCount > 0 ? `Cart, ${itemCount} item${itemCount === 1 ? "" : "s"}` : "Cart"}>
               <ShoppingCart className="h-5 w-5" />
               {itemCount > 0 && (
                 <span className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-primary text-primary-foreground text-xs flex items-center justify-center font-bold">
                   {itemCount > 9 ? "9+" : itemCount}
                 </span>
               )}
-            </Button>
-          </Link>
+            </Link>
+          </Button>
 
           {user ? (
             <>
@@ -124,7 +124,7 @@ const Navbar = () => {
               {roleConfig ? (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <button className="hidden sm:flex items-center gap-2 rounded-full focus:outline-none focus:ring-2 focus:ring-primary/50">
+                    <button aria-label="Account menu" className="hidden sm:flex items-center gap-2 rounded-full focus:outline-none focus:ring-2 focus:ring-primary/50">
                       <Avatar className="h-8 w-8 border-2 border-primary/20 hover:border-primary/60 transition-colors">
                         <AvatarImage src={profile?.avatar_url || undefined} />
                         <AvatarFallback className="text-xs bg-primary/10 text-primary font-semibold">
@@ -191,7 +191,7 @@ const Navbar = () => {
           </Link>
 
           {/* Mobile hamburger */}
-          <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setOpen(!open)}>
+          <Button variant="ghost" size="icon" className="lg:hidden" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} onClick={() => setOpen(!open)}>
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </Button>
         </div>

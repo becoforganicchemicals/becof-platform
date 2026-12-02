@@ -7,6 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import SEO from "@/components/SEO";
+import PageHeader from "@/components/shared/PageHeader";
 import { trackMetaEvent } from "@/lib/metaPixel";
 import { fetchPartnerProfiles } from "@/lib/publicData";
 import { getPrerendered } from "@/lib/prerenderData";
@@ -152,28 +153,22 @@ const Partners = () => {
         url="https://www.becoforganicchemicals.com/partners"
       />
 
-      {/* ── Hero ── */}
-      <section className="py-20 bg-gradient-to-br from-emerald-50 via-white to-green-50 relative overflow-hidden">
-        <div className="absolute inset-0 opacity-5" style={{ backgroundImage: "radial-gradient(circle at 2px 2px, #166534 1px, transparent 0)", backgroundSize: "32px 32px" }} />
-        <div className="container relative">
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-center mb-14">
-            <span className="inline-block px-4 py-1.5 bg-primary/10 text-primary text-xs font-semibold rounded-full mb-4 tracking-wide uppercase">
-              Distributor Partnership Programme
-            </span>
-            <h1 className="text-5xl font-bold mb-4 text-foreground">Partner With Becof</h1>
-            <p className="text-muted-foreground max-w-2xl mx-auto text-lg">
-              Join our growing network of distributors and contribute to Africa's agricultural transformation.
-              We're looking for committed partners across Kenya's 47 counties.
-            </p>
-          </motion.div>
+      <PageHeader
+        align="center"
+        eyebrow="Distributor partnership programme"
+        title="Partner with Becof"
+        description="Join our growing network of distributors and contribute to Africa's agricultural transformation. We're looking for committed partners across Kenya's 47 counties."
+      />
 
+      <section className="py-16">
+        <div className="container">
           {/* benefits */}
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-6">
             {benefits.map((b, i) => (
               <motion.div key={b.title}
                 initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }} transition={{ delay: i * 0.1 }}
-                className="bg-card rounded-2xl border border-border p-6 text-center shadow-sm hover:shadow-md hover:-translate-y-1 transition-all">
+                className="bg-card rounded-2xl border border-border p-6 text-center shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all">
                 <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center mx-auto mb-3">
                   <b.icon className="h-6 w-6 text-primary" />
                 </div>
@@ -284,7 +279,7 @@ const Partners = () => {
                     </div>
                     <div className="sm:col-span-2">
                       <label className="text-xs font-medium text-muted-foreground block mb-1">Business Registration Certificate / Certificate of Incorporation *</label>
-                      <div className={`border border-dashed ${certFile ? 'border-emerald-400' : 'border-border'} rounded-lg p-4 text-center hover:border-emerald-400 transition-colors`}>
+                      <div className={`border border-dashed ${certFile ? 'border-success' : 'border-border'} rounded-lg p-4 text-center hover:border-success transition-colors`}>
                         <input type="file" accept=".pdf,.jpg,.jpeg,.png" id="certUpload"
                           onChange={e => setCertFile(e.target.files?.[0] || null)} className="hidden" />
                         <label htmlFor="certUpload" className="cursor-pointer flex flex-col items-center gap-2">
@@ -392,18 +387,18 @@ const Partners = () => {
                 <motion.div key={p.id}
                   initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }} transition={{ delay: i * 0.07 }}
-                  className="bg-card rounded-2xl border border-border shadow-sm overflow-hidden hover:shadow-md hover:-translate-y-1 transition-all">
+                  className="bg-card rounded-2xl border border-border shadow-sm overflow-hidden hover:shadow-lg hover:-translate-y-1 transition-all">
                   {/* card header */}
                   <div className="h-20 bg-gradient-to-br from-primary to-secondary relative">
                     {p.featured && (
-                      <span className="absolute top-3 right-3 bg-amber-400 text-amber-900 text-xs font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
+                      <span className="absolute top-3 right-3 bg-earth text-earth-foreground text-xs font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
                         <Star className="h-3 w-3" /> Featured
                       </span>
                     )}
                   </div>
                   {/* logo */}
                   <div className="relative z-10 px-5 -mt-12 mb-3">
-                    <div className="w-24 h-24 rounded-xl border-2 border-background shadow-md bg-background overflow-hidden flex items-center justify-center p-2.5">
+                    <div className="w-24 h-24 rounded-xl border-2 border-background shadow-sm bg-background overflow-hidden flex items-center justify-center p-2.5">
                       {p.logo_url
                         ? <img src={p.logo_url} alt={p.display_name} className="max-w-full max-h-full object-contain" />
                         : <Building2 className="h-10 w-10 text-muted-foreground/40" />

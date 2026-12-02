@@ -32,11 +32,11 @@ const WhatsAppFloatButton = () => {
   return (
     <div className="fixed bottom-24 left-4 sm:bottom-6 sm:left-6 z-40 flex flex-col items-start gap-3">
       {showTeaser && (
-        <div className="relative w-64 bg-card border border-border rounded-2xl shadow-2xl p-4 animate-in slide-in-from-bottom-2 fade-in duration-300">
+        <div className="relative w-64 bg-card border border-border rounded-2xl shadow-lg p-4 animate-in slide-in-from-bottom-2 fade-in duration-300">
           <button
             onClick={dismissTeaser}
             aria-label="Dismiss"
-            className="absolute top-2 right-2 text-muted-foreground/50 hover:text-muted-foreground transition-colors p-1"
+            className="absolute top-2 right-2 text-muted-foreground hover:text-muted-foreground transition-colors p-1"
           >
             <X className="h-3.5 w-3.5" />
           </button>
@@ -62,7 +62,7 @@ const WhatsAppFloatButton = () => {
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Chat with us on WhatsApp"
-        className="group relative flex items-center h-14 rounded-full bg-[#25D366] shadow-xl hover:shadow-2xl transition-shadow"
+        className="group relative flex items-center h-14 rounded-full bg-[#25D366] shadow-lg hover:shadow-lg transition-shadow"
       >
         <span className="relative flex items-center justify-center w-14 h-14 shrink-0">
           <FaWhatsapp className="h-7 w-7 text-white" />

@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import Layout from "@/components/layout/Layout";
 import SEO from "@/components/SEO";
+import PageHeader from "@/components/shared/PageHeader";
 import { useAuth } from "@/contexts/AuthContext";
 import { useAffiliate } from "@/hooks/useAffiliate";
 import { Button } from "@/components/ui/button";
@@ -43,38 +44,27 @@ const Affiliate = () => {
         url="https://www.becoforganicchemicals.com/affiliates"
       />
 
-      {/* ── Hero ── */}
-      <section className="py-20 bg-gradient-to-br from-emerald-50 via-white to-green-50 relative overflow-hidden">
-        <div className="absolute inset-0 opacity-5" style={{ backgroundImage: "radial-gradient(circle at 2px 2px, #166534 1px, transparent 0)", backgroundSize: "32px 32px" }} />
-        <div className="container relative">
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-center max-w-2xl mx-auto">
-            <span className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-primary/10 text-primary text-xs font-semibold rounded-full mb-4 tracking-wide uppercase">
-              <Megaphone className="h-3.5 w-3.5" /> Affiliate Program
-            </span>
-            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-foreground">Earn by Sharing Becof</h1>
-            <p className="text-muted-foreground text-lg mb-8">
-              Get a personal link, share it with your network, and earn 8% commission on every order that's
-              delivered and paid for — paid straight to M-Pesa, no cap on how much you can earn.
-            </p>
-            <div className="flex items-center justify-center gap-3 flex-wrap">
-              {affiliateLoading ? (
-                <Button size="lg" disabled className="gap-2"><Loader2 className="h-4 w-4 animate-spin" /> Loading…</Button>
-              ) : (
-                <Link to={ctaHref}>
-                  <Button size="lg" className="gap-2 font-semibold">
-                    {ctaLabel} <ArrowRight className="h-4 w-4" />
-                  </Button>
-                </Link>
-              )}
-              <a href="https://wa.me/254735283397?text=Hi%20Becof!%20I%20have%20a%20question%20about%20the%20affiliate%20program." target="_blank" rel="noopener noreferrer">
-                <Button size="lg" variant="outline" className="gap-2">
-                  <MessageCircle className="h-4 w-4" /> Ask a Question
-                </Button>
-              </a>
-            </div>
-          </motion.div>
+      <PageHeader
+        align="center"
+        eyebrow="Affiliate programme"
+        title="Earn by sharing Becof"
+        description="Get a personal link, share it with your network, and earn 8% commission on every order that's delivered and paid for — paid straight to M-Pesa, no cap on how much you can earn."
+      >
+        <div className="flex items-center justify-center gap-3 flex-wrap">
+          {affiliateLoading ? (
+            <Button size="lg" disabled className="gap-2"><Loader2 className="h-4 w-4 animate-spin" /> Loading…</Button>
+          ) : (
+            <Button size="lg" className="gap-2 font-bold" asChild>
+              <Link to={ctaHref}>{ctaLabel} <ArrowRight className="h-4 w-4" /></Link>
+            </Button>
+          )}
+          <Button size="lg" variant="outline" className="gap-2" asChild>
+            <a href="https://wa.me/254735283397?text=Hi%20Becof!%20I%20have%20a%20question%20about%20the%20affiliate%20program." target="_blank" rel="noopener noreferrer">
+              <MessageCircle className="h-4 w-4" /> Ask a Question
+            </a>
+          </Button>
         </div>
-      </section>
+      </PageHeader>
 
       {/* ── How it works ── */}
       <section className="py-20 bg-background">
@@ -89,8 +79,8 @@ const Affiliate = () => {
               <motion.div key={s.title}
                 initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }} transition={{ delay: i * 0.1 }}
-                className="relative bg-card rounded-2xl border border-border p-6 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all">
-                <span className="absolute -top-3 -left-3 w-7 h-7 rounded-full bg-primary text-primary-foreground text-xs font-bold flex items-center justify-center shadow">
+                className="relative bg-card rounded-2xl border border-border p-6 shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all">
+                <span className="absolute -top-3 -left-3 w-7 h-7 rounded-full bg-primary text-primary-foreground text-xs font-bold flex items-center justify-center shadow-sm">
                   {i + 1}
                 </span>
                 <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center mb-4">
@@ -131,7 +121,7 @@ const Affiliate = () => {
               <motion.div key={f.q}
                 initial={{ opacity: 0, y: 15 }} whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }} transition={{ delay: i * 0.08 }}
-                className="bg-card rounded-xl border border-border p-5">
+                className="bg-card rounded-2xl border border-border p-5">
                 <h3 className="font-semibold text-foreground mb-1.5">{f.q}</h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">{f.a}</p>
               </motion.div>

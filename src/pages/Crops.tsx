@@ -4,6 +4,7 @@ import Layout from "@/components/layout/Layout";
 import SEO from "@/components/SEO";
 import { CROP_PROGRAMMES, cropNamesList } from "@/lib/cropProgrammes";
 import { breadcrumbSchema, SITE_URL } from "@/lib/structuredData";
+import PageHeader from "@/components/shared/PageHeader";
 
 const Crops = () => (
   <Layout>
@@ -13,19 +14,19 @@ const Crops = () => (
       url={`${SITE_URL}/crops`}
       jsonLd={breadcrumbSchema([{ name: "Home", path: "/" }, { name: "Crop guides", path: "/crops" }])}
     />
+    <PageHeader
+      eyebrow="Crop guides"
+      title="Shop by crop"
+      description="Choose your crop to see which Becof products to use, when to apply them, and exactly how much you need for your farm."
+    />
     <section className="py-12">
       <div className="container">
-        <h1 className="text-3xl md:text-4xl font-bold mb-4">Shop by crop</h1>
-        <p className="text-lg text-muted-foreground mb-10 max-w-3xl">
-          Choose your crop to see which Becof products to use, when to apply them, and exactly how much you need for
-          your farm.
-        </p>
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {CROP_PROGRAMMES.map((crop) => (
             <Link
               key={crop.slug}
               to={`/crops/${crop.slug}`}
-              className="group rounded-xl border border-border bg-card p-6 hover:border-primary hover:shadow-md transition-all"
+              className="group rounded-2xl border border-border bg-card p-6 hover:border-primary hover:shadow-lg transition-all"
             >
               <h2 className="text-xl font-semibold mb-2 group-hover:text-primary">{crop.name}</h2>
               <p className="text-sm text-muted-foreground mb-4">

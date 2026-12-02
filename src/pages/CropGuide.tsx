@@ -13,6 +13,7 @@ import { getPrerendered } from "@/lib/prerenderData";
 import { breadcrumbSchema, SITE_URL } from "@/lib/structuredData";
 import { faqSchema, type Faq } from "@/lib/faq";
 import { packSummary, unitOf } from "@/lib/packs";
+import PageHeader from "@/components/shared/PageHeader";
 
 type ProductRow = ProgrammeProduct & { price: number; images: string[] | null };
 type ProductsData = { products: ProductRow[] };
@@ -72,16 +73,13 @@ const CropGuide = () => {
         ]}
       />
 
-      <section className="py-12 bg-muted/30 border-b border-border">
-        <div className="container">
-          <nav className="text-sm text-muted-foreground mb-4">
-            <Link to="/crops" className="hover:text-primary">Crop guides</Link> / {programme.name}
-          </nav>
-          <h1 className="text-3xl md:text-4xl font-bold mb-4">{programme.title}</h1>
-          <p className="text-lg text-muted-foreground max-w-3xl">{programme.intro}</p>
-          {programme.crops && <p className="text-sm text-muted-foreground mt-3">Covers: {programme.crops}.</p>}
-        </div>
-      </section>
+      <PageHeader
+        breadcrumb={<><Link to="/crops" className="hover:text-primary">Crop guides</Link> / {programme.name}</>}
+        title={programme.title}
+        description={programme.intro}
+      >
+        {programme.crops && <p className="text-sm text-muted-foreground">Covers: {programme.crops}.</p>}
+      </PageHeader>
 
       <section className="py-12">
         <div className="container space-y-12">
@@ -94,7 +92,7 @@ const CropGuide = () => {
               {programme.steps.map((step) => {
                 const product = productFor(step.productSlug);
                 return (
-                  <div key={step.productSlug} className="flex gap-4 rounded-xl border border-border p-4 bg-card">
+                  <div key={step.productSlug} className="flex gap-4 rounded-2xl border border-border p-4 bg-card">
                     {product?.images?.[0] && (
                       <Link to={`/products/${step.productSlug}`} className="w-20 h-20 shrink-0 rounded-lg overflow-hidden bg-muted">
                         <img src={product.images[0]} alt={product.name} className="w-full h-full object-cover" loading="lazy" />

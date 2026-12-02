@@ -31,7 +31,7 @@ const CookieConsentBanner = () => {
     <>
       {!hasDecided && !dismissed && (
         <div className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:bottom-6 z-[100] w-auto sm:w-[380px] animate-in slide-in-from-bottom-4 fade-in duration-300">
-          <div className="bg-card border border-border rounded-2xl shadow-2xl overflow-hidden">
+          <div className="bg-card border border-border rounded-2xl shadow-lg overflow-hidden">
             <div className="p-5">
               <div className="flex items-start gap-3 mb-3">
                 <div className="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
@@ -43,7 +43,7 @@ const CookieConsentBanner = () => {
                 <button
                   onClick={() => setDismissed(true)}
                   aria-label="Dismiss"
-                  className="text-muted-foreground/50 hover:text-muted-foreground transition-colors shrink-0 -mt-1 -mr-1 p-1"
+                  className="text-muted-foreground hover:text-muted-foreground transition-colors shrink-0 -mt-1 -mr-1 p-1"
                 >
                   <X className="h-4 w-4" />
                 </button>

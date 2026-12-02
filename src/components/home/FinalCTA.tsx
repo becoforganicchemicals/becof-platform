@@ -19,7 +19,7 @@ const FinalCTA = () => (
         <div className="absolute -bottom-16 -left-16 w-64 h-64 rounded-full bg-white/5 pointer-events-none" />
 
         <div className="relative z-10 max-w-3xl mx-auto">
-          <span className="inline-block px-3 py-1 text-xs font-semibold tracking-widest uppercase text-primary-foreground/70 bg-white/10 rounded-full mb-6">
+          <span className="inline-block px-3 py-1 text-xs font-bold tracking-[0.2em] uppercase text-primary-foreground bg-primary-foreground/10 rounded-full mb-6">
             Join the Movement
           </span>
           <h2 className="text-3xl md:text-5xl font-bold text-primary-foreground mb-5 leading-tight">

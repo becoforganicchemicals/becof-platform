@@ -136,7 +136,7 @@ const SharePanel = ({
                         animate={{ opacity: 1, scale: 1, y: 0 }}
                         exit={{ opacity: 0, scale: 0.95, y: 8 }}
                         transition={{ duration: 0.15, ease: "easeOut" }}
-                        className="absolute right-0 top-11 z-50 w-[260px] max-w-[calc(100vw-2rem)] bg-card border border-border rounded-2xl shadow-2xl p-5"
+                        className="absolute right-0 top-11 z-50 w-[260px] max-w-[calc(100vw-2rem)] bg-card border border-border rounded-2xl shadow-lg p-5"
                     >
                         <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-widest mb-4">
                             Share this article
@@ -488,7 +488,7 @@ const LearnDetail = () => {
                                     initial={{ opacity: 0, y: 12 }}
                                     animate={{ opacity: 1, y: 0 }}
                                     onClick={() => navigate(`/learn/${r.slug}`)}
-                                    className="group bg-card border border-border rounded-xl p-5 hover:shadow-md hover:border-primary/30 transition-all cursor-pointer"
+                                    className="group bg-card border border-border rounded-2xl p-5 hover:shadow-lg hover:border-primary/30 transition-all cursor-pointer"
                                 >
                                     <h3 className="font-semibold text-base mb-2 group-hover:text-primary transition-colors leading-snug">
                                         {r.title}

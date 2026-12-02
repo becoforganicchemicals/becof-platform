@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ChevronDown, MessageCircle, Search, X } from "lucide-react";
 import Layout from "@/components/layout/Layout";
 import SEO from "@/components/SEO";
+import PageHeader from "@/components/shared/PageHeader";
 import CropButtons from "@/components/CropButtons";
 import WhatsAppOrderButton from "@/components/WhatsAppOrderButton";
 import { Input } from "@/components/ui/input";
@@ -13,7 +14,7 @@ import { breadcrumbSchema, SITE_URL } from "@/lib/structuredData";
 // in the HTML, so search engines and AI crawlers read every answer, and the
 // questions open and close even before the page's JavaScript has loaded.
 const Question = ({ faq, open }: { faq: FaqItem; open?: boolean }) => (
-  <details open={open} className="group rounded-xl border border-border bg-card open:border-primary/40 open:shadow-sm transition-colors">
+  <details open={open} className="group rounded-2xl border border-border bg-card open:border-primary/40 open:shadow-sm transition-colors">
     <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 font-semibold [&::-webkit-details-marker]:hidden">
       {faq.question}
       <ChevronDown className="h-5 w-5 shrink-0 text-primary transition-transform group-open:rotate-180" />
@@ -48,12 +49,12 @@ const Faq = () => {
         ]}
       />
 
-      <section className="py-12 md:py-16 bg-muted/30 border-b border-border">
-        <div className="container text-center">
-          <h1 className="text-3xl md:text-4xl font-bold mb-3">Frequently asked questions</h1>
-          <p className="text-muted-foreground mb-8">
-            Everything farmers ask us about our products, how to use them, ordering and delivery.
-          </p>
+      <PageHeader
+        align="center"
+        eyebrow="Help"
+        title="Frequently asked questions"
+        description="Everything farmers ask us about our products, how to use them, ordering and delivery."
+      >
           <div className="relative max-w-xl mx-auto">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
@@ -62,7 +63,7 @@ const Faq = () => {
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search questions, e.g. delivery, per acre, organic"
               aria-label="Search questions"
-              className="h-12 pl-11 pr-10 rounded-xl bg-card text-base"
+              className="h-12 pl-11 pr-10 bg-card text-base"
             />
             {query && (
               <button
@@ -86,8 +87,7 @@ const Faq = () => {
               ))}
             </nav>
           )}
-        </div>
-      </section>
+      </PageHeader>
 
       <section className="py-12">
         <div className="container space-y-12">
