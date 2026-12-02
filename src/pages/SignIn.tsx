@@ -211,7 +211,7 @@ const SignIn = () => {
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45 }}
-            className="bg-card border border-border rounded-2xl shadow-xl overflow-hidden max-w-md mx-auto"
+            className="bg-card border border-border rounded-2xl shadow-lg overflow-hidden max-w-md mx-auto"
           >
             {/* Header */}
             <div className="bg-gradient-to-r from-primary to-secondary px-8 py-7 text-primary-foreground">
@@ -320,7 +320,7 @@ const SignIn = () => {
                         required
                         minLength={6}
                       />
-                      <button
+                      <button aria-label={showPass ? "Hide password" : "Show password"}
                         type="button"
                         onClick={() => setShowPass(s => !s)}
                         className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"

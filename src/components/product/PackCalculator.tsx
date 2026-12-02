@@ -62,7 +62,7 @@ const PackCalculator = ({ product, packs }: Props) => {
           <Label htmlFor="calc-crop" className="text-xs text-muted-foreground">Crop</Label>
           <select
             id="calc-crop"
-            className="w-full border border-border rounded-lg px-3 py-2 bg-card text-sm h-10"
+            className="w-full border border-border rounded-2xl px-3 py-2 bg-card text-sm h-10"
             value={cropSlug}
             onChange={(e) => chooseCrop(e.target.value)}
           >
@@ -81,7 +81,7 @@ const PackCalculator = ({ product, packs }: Props) => {
           <Label htmlFor="calc-apps" className="text-xs text-muted-foreground">Applications per season</Label>
           <select
             id="calc-apps"
-            className="w-full border border-border rounded-lg px-3 py-2 bg-card text-sm h-10"
+            className="w-full border border-border rounded-2xl px-3 py-2 bg-card text-sm h-10"
             value={applications}
             onChange={(e) => setApplications(Number(e.target.value))}
           >

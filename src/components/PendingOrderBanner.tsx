@@ -66,14 +66,14 @@ const PendingOrderBanner = () => {
   };
 
   return (
-    <div className="flex items-center justify-between gap-4 bg-amber-50 border border-amber-200 rounded-xl p-4 mb-6 flex-wrap">
+    <div className="flex items-center justify-between gap-4 bg-warning/10 border border-warning/20 rounded-xl p-4 mb-6 flex-wrap">
       <div className="flex items-center gap-3">
-        <Clock className="h-5 w-5 text-amber-600 shrink-0" />
+        <Clock className="h-5 w-5 text-warning shrink-0" />
         <div>
-          <p className="text-sm font-medium text-amber-900">
+          <p className="text-sm font-medium text-warning">
             You have an order awaiting payment — KES {pendingOrder.total_amount?.toLocaleString()}
           </p>
-          <p className="text-xs text-amber-700">Order #{pendingOrder.id.slice(0, 8).toUpperCase()}</p>
+          <p className="text-xs text-warning">Order #{pendingOrder.id.slice(0, 8).toUpperCase()}</p>
         </div>
       </div>
       <div className="flex gap-2 shrink-0">

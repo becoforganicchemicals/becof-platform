@@ -559,7 +559,7 @@ const Checkout = () => {
             </form>
 
             {/* Order Summary */}
-            <div className="md:col-span-2 bg-card rounded-xl border border-border p-5 h-fit sticky top-20 space-y-3">
+            <div className="md:col-span-2 bg-card rounded-2xl border border-border p-5 h-fit sticky top-20 space-y-3">
               <h2 className="font-semibold">Order Summary ({items.length} items)</h2>
               <div className="space-y-2 max-h-60 overflow-y-auto">
                 {items.map(item => (

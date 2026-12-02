@@ -161,9 +161,9 @@ const CustomOrder = () => {
                     </div>
 
                     {/* Info banner */}
-                    <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-8 text-sm text-amber-800">
+                    <div className="bg-warning/10 border border-warning/20 rounded-xl p-4 mb-8 text-sm text-warning">
                         <p className="font-semibold mb-1">📦 How Custom Orders Work</p>
-                        <ol className="list-decimal list-inside space-y-1 text-amber-700">
+                        <ol className="list-decimal list-inside space-y-1 text-warning">
                             <li>Submit your order request below</li>
                             <li>Our team reviews and contacts you to confirm details</li>
                             <li>When ready, you'll be notified to pay a deposit via M-Pesa</li>

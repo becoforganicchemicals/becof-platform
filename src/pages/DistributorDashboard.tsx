@@ -4,6 +4,8 @@ import { Navigate, useSearchParams, Link } from "react-router-dom";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
 import Layout from "@/components/layout/Layout";
+import DashboardHeader from "@/components/shared/DashboardHeader";
+import StatusBadge from "@/components/shared/StatusBadge";
 import { supabase } from "@/integrations/supabase/client";
 import { motion } from "framer-motion";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -11,14 +13,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Truck, Building2, ShoppingBag, Package, BarChart3,
   MapPin, Phone, Mail, Loader2,
   TrendingUp, DollarSign, Clock, CheckCircle,
-  User, Camera, Lock, AlertTriangle, Save, MessageSquare,
+  User, Lock, AlertTriangle, Save, MessageSquare,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -240,7 +241,7 @@ const DistributorDashboard = () => {
   const stats = [
     { label: "Total Orders", value: totalOrders, icon: ShoppingBag, color: "text-primary" },
     { label: "Total Spent", value: `KES ${totalSpent.toLocaleString()}`, icon: DollarSign, color: "text-secondary" },
-    { label: "Pending", value: pendingOrders, icon: Clock, color: "text-amber-600" },
+    { label: "Pending", value: pendingOrders, icon: Clock, color: "text-warning" },
     { label: "Delivered", value: deliveredOrders, icon: CheckCircle, color: "text-primary" },
   ];
 
@@ -254,51 +255,27 @@ const DistributorDashboard = () => {
       <section className="py-8 bg-muted/30 min-h-screen">
         <div className="container space-y-6">
 
-          {/* ── Header with avatar ── */}
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-            <Card className="overflow-hidden">
-              <div className="bg-primary px-6 py-8 sm:px-8 sm:py-10">
-                <div className="flex flex-col sm:flex-row sm:items-end gap-5">
-                  <div className="relative">
-                    <Avatar className="h-24 w-24 border-4 border-primary-foreground/30 shadow-md">
-                      <AvatarImage src={avatarSrc} />
-                      <AvatarFallback className="text-2xl bg-primary-foreground/20 text-primary-foreground font-bold">{initials}</AvatarFallback>
-                    </Avatar>
-                    <label className="absolute bottom-0 right-0 w-7 h-7 bg-primary-foreground rounded-full flex items-center justify-center cursor-pointer shadow">
-                      <Camera className="h-3.5 w-3.5 text-primary" />
-                      <input type="file" accept="image/*" className="hidden" onChange={handleAvatarChange} />
-                    </label>
-                  </div>
-                  <div className="flex-1 pb-1 space-y-1">
-                    <h1 className="text-2xl font-bold leading-tight flex items-center gap-2 text-primary-foreground">
-                      <Truck className="h-5 w-5 text-primary-foreground/80" />
-                      {form.full_name || "Distributor Dashboard"}
-                    </h1>
-                    <p className="text-sm text-primary-foreground/70">{user.email}</p>
-                    {form.business_name && (
-                      <p className="text-sm font-medium text-primary-foreground/90 flex items-center gap-1.5">
-                        <Building2 className="h-3.5 w-3.5 text-primary-foreground/60" />{form.business_name}
-                      </p>
-                    )}
-                    <div className="flex flex-wrap gap-2 mt-1">
-                      <span className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full border bg-primary-foreground/20 text-primary-foreground border-primary-foreground/30">
-                        <Truck className="h-3 w-3" /> Distributor
-                      </span>
-                      {form.business_location && (
-                        <span className="inline-flex items-center gap-1 text-xs text-primary-foreground/70">
-                          <MapPin className="h-3 w-3" />{form.business_location}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                  <div className="flex gap-2 flex-wrap">
-                    <Button variant="outline" size="sm" className="border-primary-foreground/30 text-primary-foreground hover:bg-primary-foreground/10 bg-transparent" asChild><Link to="/products">Browse Products</Link></Button>
-                    <Button size="sm" className="bg-primary-foreground text-primary hover:bg-primary-foreground/90" asChild><Link to="/custom-order">Place Custom Order</Link></Button>
-                  </div>
-                </div>
-              </div>
-            </Card>
-          </motion.div>
+          {/* ── Header ── */}
+          <DashboardHeader
+            title={form.full_name || "Distributor Dashboard"}
+            email={user.email}
+            subtitle={form.business_name ? <span className="inline-flex items-center gap-1.5"><Building2 className="h-3.5 w-3.5" aria-hidden />{form.business_name}</span> : undefined}
+            avatarSrc={avatarSrc}
+            initials={initials}
+            onAvatarChange={handleAvatarChange}
+            badge={{ icon: Truck, label: "Distributor" }}
+            details={form.business_location ? [{ icon: MapPin, text: form.business_location }] : []}
+            actions={
+              <>
+                <Button variant="outline" size="sm" className="border-primary-foreground/40 text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground bg-transparent" asChild>
+                  <Link to="/products">Browse Products</Link>
+                </Button>
+                <Button size="sm" className="bg-primary-foreground text-primary hover:bg-primary-foreground/90" asChild>
+                  <Link to="/custom-order">Place Custom Order</Link>
+                </Button>
+              </>
+            }
+          />
 
           {/* ── Stats ── */}
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}>
@@ -325,7 +302,7 @@ const DistributorDashboard = () => {
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
             <Tabs defaultValue="overview" orientation="vertical" className="flex flex-col md:flex-row gap-6">
               {/* Sidebar menu */}
-              <TabsList className="flex flex-row md:flex-col md:w-52 shrink-0 h-auto bg-card border border-border rounded-xl p-2 gap-1">
+              <TabsList className="flex flex-row md:flex-col md:w-52 shrink-0 h-auto bg-card border border-border rounded-2xl p-2 gap-1">
                 <TabsTrigger value="overview" className="w-full justify-start gap-2 text-sm px-3 py-2.5 data-[state=active]:bg-primary/10 data-[state=active]:text-primary">
                   <BarChart3 className="h-4 w-4" /> Overview
                 </TabsTrigger>
@@ -391,9 +368,7 @@ const DistributorDashboard = () => {
                             </div>
                             <div className="text-right">
                               <p className="font-semibold text-sm">KES {order.total_amount?.toLocaleString()}</p>
-                              <Badge variant={order.status === "delivered" ? "default" : order.status === "cancelled" ? "destructive" : "secondary"} className="text-xs">
-                                {order.status?.replace(/_/g, " ")}
-                              </Badge>
+                              <StatusBadge status={order.status} />
                             </div>
                           </div>
                         ))}
@@ -416,9 +391,7 @@ const DistributorDashboard = () => {
                           <div key={order.id} className="border border-border rounded-lg p-4">
                             <div className="flex items-center justify-between mb-2">
                               <span className="font-mono text-sm font-semibold">#{order.id.slice(0, 8).toUpperCase()}</span>
-                              <Badge variant={order.status === "delivered" ? "default" : order.status === "cancelled" ? "destructive" : "secondary"}>
-                                {order.status?.replace(/_/g, " ")}
-                              </Badge>
+                              <StatusBadge status={order.status} />
                             </div>
                             <div className="text-sm text-muted-foreground space-y-1">
                               <p>Total: <span className="font-semibold text-foreground">KES {order.total_amount?.toLocaleString()}</span></p>
@@ -452,9 +425,7 @@ const DistributorDashboard = () => {
                           <div key={order.id} className="border border-border rounded-lg p-4">
                             <div className="flex items-center justify-between mb-2">
                               <span className="font-mono text-sm font-semibold">#{order.id.slice(0, 8).toUpperCase()}</span>
-                              <Badge variant={order.status === "fulfilled" ? "default" : order.status === "cancelled" ? "destructive" : "secondary"}>
-                                {order.status?.replace(/_/g, " ")}
-                              </Badge>
+                              <StatusBadge status={order.status} />
                             </div>
                             <div className="text-sm text-muted-foreground space-y-1">
                               <p>Product: <span className="font-medium text-foreground">{order.product_name}</span></p>
@@ -497,9 +468,9 @@ const DistributorDashboard = () => {
                               {product.categories?.name && <p className="text-xs text-muted-foreground mb-1">{product.categories.name}</p>}
                               <div className="flex items-center justify-between">
                                 <span className="font-bold text-primary">KES {product.price?.toLocaleString()} <span className="text-xs font-normal text-muted-foreground">/ {packSummary(product.product_variants, unitOf(product.unit)).split(" · ")[0]}</span></span>
-                                <Badge variant={product.stock_quantity > 0 ? "secondary" : "destructive"} className="text-xs">
-                                  {product.stock_quantity > 0 ? "In Stock" : "Out of Stock"}
-                                </Badge>
+                                <StatusBadge tone={product.stock_quantity > 0 ? "success" : "destructive"}>
+                                  {product.stock_quantity > 0 ? "In stock" : "Out of stock"}
+                                </StatusBadge>
                               </div>
                             </div>
                           </Link>
@@ -549,9 +520,7 @@ const DistributorDashboard = () => {
                           </div>
                           <div className="space-y-1">
                             <p className="text-xs font-medium text-muted-foreground">Directory Status</p>
-                            <Badge variant={partnerProfile.published ? "default" : "secondary"}>
-                              {partnerProfile.published ? "Published" : "Unlisted"}
-                            </Badge>
+                            <StatusBadge tone={partnerProfile.published ? "success" : "neutral"}>{partnerProfile.published ? "Published" : "Unlisted"}</StatusBadge>
                           </div>
                         </div>
 

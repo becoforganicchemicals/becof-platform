@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useAffiliate, MIN_PAYOUT_KES } from "@/hooks/useAffiliate";
 import { buildAffiliateLink } from "@/lib/affiliate";
+import StatusBadge from "@/components/shared/StatusBadge";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,16 +17,16 @@ import {
   XCircle, PauseCircle, Wallet, TrendingUp, Sparkles,
 } from "lucide-react";
 
-const STATUS_META: Record<string, { label: string; icon: typeof Clock; color: string }> = {
-  pending: { label: "Under Review", icon: Clock, color: "bg-amber-100 text-amber-700 border-amber-200" },
-  approved: { label: "Approved", icon: CheckCircle2, color: "bg-emerald-100 text-emerald-700 border-emerald-200" },
-  rejected: { label: "Not Approved", icon: XCircle, color: "bg-red-100 text-red-700 border-red-200" },
-  suspended: { label: "Suspended", icon: PauseCircle, color: "bg-muted text-muted-foreground border-border" },
+const STATUS_META: Record<string, { label: string; icon: typeof Clock }> = {
+  pending: { label: "Under Review", icon: Clock },
+  approved: { label: "Approved", icon: CheckCircle2 },
+  rejected: { label: "Not Approved", icon: XCircle },
+  suspended: { label: "Suspended", icon: PauseCircle },
 };
 
 const COMMISSION_STATUS_META: Record<string, { label: string; color: string }> = {
   payable: { label: "Payable", color: "text-primary" },
-  paid: { label: "Paid", color: "text-emerald-600" },
+  paid: { label: "Paid", color: "text-success" },
   void: { label: "Void", color: "text-muted-foreground" },
 };
 
@@ -140,9 +141,7 @@ const AffiliateTab = () => {
           <CardTitle className="flex items-center gap-2"><Megaphone className="h-5 w-5" /> Affiliate Application</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className={`inline-flex items-center gap-2 text-sm font-semibold px-3 py-1.5 rounded-full border ${meta.color}`}>
-            <meta.icon className="h-4 w-4" /> {meta.label}
-          </div>
+          <StatusBadge status={affiliate.status} icon={meta.icon} className="text-sm px-3 py-1.5">{meta.label}</StatusBadge>
           <p className="text-sm text-muted-foreground mt-3">
             {affiliate.status === "pending" && "We typically review applications within 5–10 business days. You'll see your affiliate link and dashboard here once approved."}
             {affiliate.status === "rejected" && "Your application wasn't approved this time."}
@@ -188,7 +187,7 @@ const AffiliateTab = () => {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {[
           { label: "Available", value: availableBalance, icon: Wallet, color: "bg-primary/10 border-primary/30 text-primary" },
-          { label: "Pending Payout", value: pendingPayoutBalance, icon: Clock, color: "bg-muted/50 border-border text-foreground" },
+          { label: "Pending Payout", value: pendingPayoutBalance, icon: Clock },
           { label: "Paid Out", value: paidTotal, icon: Banknote, color: "bg-muted/50 border-border text-foreground" },
           { label: "Lifetime Earned", value: lifetimeEarned, icon: TrendingUp, color: "bg-muted/50 border-border text-foreground" },
         ].map(s => (

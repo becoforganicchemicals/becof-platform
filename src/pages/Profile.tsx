@@ -3,6 +3,8 @@ import { Navigate, useSearchParams } from "react-router-dom";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
 import Layout from "@/components/layout/Layout";
+import DashboardHeader from "@/components/shared/DashboardHeader";
+import StatusBadge from "@/components/shared/StatusBadge";
 import { supabase } from "@/integrations/supabase/client";
 import { motion } from "framer-motion";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -10,11 +12,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
-  User, Camera, Lock, AlertTriangle, Loader2, Save,
+  User, Lock, AlertTriangle, Loader2, Save,
   MapPin, Phone, Sprout, Truck, Building2, Package,
   MessageSquare, ShoppingBag, Smartphone, Gift, Star, Copy, Users, Megaphone,
 } from "lucide-react";
@@ -36,11 +37,11 @@ const ProfileSEO = () => (
 import { useLoyaltyPoints, KES_PER_POINT_REDEEMED } from "@/hooks/useLoyaltyPoints";
 
 // ─── Role badge config ────────────────────────────────────────────────────────
-const roleMeta: Record<string, { label: string; color: string; icon: React.ElementType }> = {
-  farmer: { label: "Farmer", color: "bg-green-100 text-green-700 border-green-200", icon: Sprout },
-  distributor: { label: "Distributor", color: "bg-blue-100 text-blue-700 border-blue-200", icon: Truck },
-  admin: { label: "Admin", color: "bg-purple-100 text-purple-700 border-purple-200", icon: User },
-  super_admin: { label: "Super Admin", color: "bg-red-100 text-red-700 border-red-200", icon: User },
+const roleMeta: Record<string, { label: string; icon: React.ElementType }> = {
+  farmer: { label: "Farmer", icon: Sprout },
+  distributor: { label: "Distributor", icon: Truck },
+  admin: { label: "Admin", icon: User },
+  super_admin: { label: "Super Admin", icon: User },
 };
 
 // ─── Shared field ─────────────────────────────────────────────────────────────
@@ -327,8 +328,8 @@ const ReviewItem = ({ item, userId }: { item: any; userId: string }) => {
     <div className="mt-2 p-3 bg-muted/50 rounded-lg space-y-2">
       <div className="flex gap-1">
         {[1, 2, 3, 4, 5].map(n => (
-          <button key={n} type="button" onClick={() => setRating(n)}>
-            <Star className={`h-4 w-4 ${n <= rating ? "fill-amber-400 text-amber-400" : "text-muted-foreground"}`} />
+          <button aria-label={`Rate ${n} out of 5`} aria-pressed={n <= rating} key={n} type="button" onClick={() => setRating(n)}>
+            <Star className={`h-4 w-4 ${n <= rating ? "fill-earth text-earth" : "text-muted-foreground"}`} />
           </button>
         ))}
       </div>
@@ -646,58 +647,20 @@ const Profile = () => {
       <section className="py-12 bg-muted/30 min-h-screen">
         <div className="container space-y-8">
 
-          {/* ── Header card ── */}
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-            <Card className="overflow-hidden">
-              <div className="bg-primary px-6 py-6 sm:px-8 sm:py-8">
-                <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-                  <div className="relative shrink-0">
-                    <Avatar className="h-20 w-20 border-4 border-primary-foreground/20 shadow-md">
-                      <AvatarImage src={avatarSrc} />
-                      <AvatarFallback className="text-2xl bg-primary-foreground/10 text-primary-foreground font-bold">
-                        {initials}
-                      </AvatarFallback>
-                    </Avatar>
-                    <label className="absolute bottom-0 right-0 w-6 h-6 bg-primary-foreground rounded-full flex items-center justify-center cursor-pointer shadow">
-                      <Camera className="h-3 w-3 text-primary" />
-                      <input
-                        type="file"
-                        accept="image/*"
-                        className="hidden"
-                        onChange={handleAvatarChange}
-                      />
-                    </label>
-                  </div>
-                  <div className="flex-1">
-                    <h1 className="text-xl font-bold leading-tight text-primary-foreground">
-                      {form.full_name || "Your Name"}
-                    </h1>
-                    <p className="text-sm text-primary-foreground/80">{user.email}</p>
-                    <div className="flex flex-wrap gap-2 mt-2">
-                      <span className={`inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full border ${meta.color}`}>
-                        <RoleIcon className="h-3 w-3" />{meta.label}
-                      </span>
-                      {form.phone && (
-                        <span className="inline-flex items-center gap-1 text-xs text-primary-foreground/80">
-                          <Phone className="h-3 w-3" />{form.phone}
-                        </span>
-                      )}
-                      {role === "farmer" && form.farm_location && (
-                        <span className="inline-flex items-center gap-1 text-xs text-primary-foreground/80">
-                          <MapPin className="h-3 w-3" />{form.farm_location}
-                        </span>
-                      )}
-                      {role === "distributor" && form.business_location && (
-                        <span className="inline-flex items-center gap-1 text-xs text-primary-foreground/80">
-                          <Building2 className="h-3 w-3" />{form.business_location}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </Card>
-          </motion.div>
+          {/* ── Header ── */}
+          <DashboardHeader
+            title={form.full_name || "Your Name"}
+            email={user.email}
+            avatarSrc={avatarSrc}
+            initials={initials}
+            onAvatarChange={handleAvatarChange}
+            badge={{ icon: RoleIcon, label: meta.label }}
+            details={[
+              ...(form.phone ? [{ icon: Phone, text: form.phone }] : []),
+              ...(role === "farmer" && form.farm_location ? [{ icon: MapPin, text: form.farm_location }] : []),
+              ...(role === "distributor" && form.business_location ? [{ icon: Building2, text: form.business_location }] : []),
+            ]}
+          />
 
           {/* ── Tabs ── */}
           <motion.div
@@ -828,9 +791,7 @@ const Profile = () => {
                           <div key={order.id} className="border border-border rounded-lg p-4">
                             <div className="flex items-center justify-between mb-2">
                               <span className="font-mono text-sm font-semibold">#{order.id.slice(0, 8).toUpperCase()}</span>
-                              <Badge variant={order.status === "delivered" ? "default" : order.status === "cancelled" ? "destructive" : "secondary"}>
-                                {order.status?.replace(/_/g, " ")}
-                              </Badge>
+                              <StatusBadge status={order.status} />
                             </div>
                             <div className="text-sm text-muted-foreground space-y-1">
                               <p>Total: <span className="font-semibold text-foreground">KES {order.total_amount?.toLocaleString()}</span></p>
@@ -873,9 +834,7 @@ const Profile = () => {
                           <div key={order.id} className="border border-border rounded-lg p-4">
                             <div className="flex items-center justify-between mb-2">
                               <span className="font-mono text-sm font-semibold">#{order.id.slice(0, 8).toUpperCase()}</span>
-                              <Badge variant={order.status === "fulfilled" ? "default" : order.status === "cancelled" ? "destructive" : "secondary"}>
-                                {order.status?.replace(/_/g, " ")}
-                              </Badge>
+                              <StatusBadge status={order.status} />
                             </div>
                             <div className="text-sm text-muted-foreground space-y-1">
                               <p>Product: <span className="font-medium text-foreground">{order.product_name}</span></p>

@@ -306,15 +306,15 @@ const ProductDetail = () => {
               <div className="space-y-3 pt-2">
                 {packInStock && (
                   <div className="flex items-center gap-4">
-                    <div className="flex items-center border border-border rounded-lg">
-                      <Button variant="ghost" size="icon" onClick={() => setQuantity(Math.max(1, quantity - 1))}><Minus className="h-4 w-4" /></Button>
+                    <div className="flex items-center border border-border rounded-md">
+                      <Button variant="ghost" size="icon" aria-label="Decrease quantity" onClick={() => setQuantity(Math.max(1, quantity - 1))}><Minus className="h-4 w-4" /></Button>
                       <span className="w-12 text-center font-medium">{quantity}</span>
-                      <Button variant="ghost" size="icon" onClick={() => setQuantity(Math.min(maxQuantity, quantity + 1))}><Plus className="h-4 w-4" /></Button>
+                      <Button variant="ghost" size="icon" aria-label="Increase quantity" onClick={() => setQuantity(Math.min(maxQuantity, quantity + 1))}><Plus className="h-4 w-4" /></Button>
                     </div>
                     <Button className="flex-1 gap-2" size="lg" onClick={handleAddToCart}>
                       <ShoppingCart className="h-4 w-4" /> Add to Cart
                     </Button>
-                    <Button variant="outline" size="icon" onClick={toggleWishlist} className={wishlisted ? "text-destructive border-destructive" : ""}>
+                    <Button variant="outline" size="icon" aria-label={wishlisted ? "Remove from wishlist" : "Add to wishlist"} aria-pressed={wishlisted} onClick={toggleWishlist} className={wishlisted ? "text-destructive border-destructive" : ""}>
                       <Heart className={`h-4 w-4 ${wishlisted ? "fill-current" : ""}`} />
                     </Button>
                   </div>

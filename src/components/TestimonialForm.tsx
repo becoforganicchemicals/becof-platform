@@ -20,9 +20,9 @@ interface TestimonialStatus {
 }
 
 const statusConfig = {
-    pending: { icon: Clock, label: "Under Review", color: "text-yellow-600", bg: "bg-yellow-50 border-yellow-200" },
-    approved: { icon: CheckCircle, label: "Featured", color: "text-green-600", bg: "bg-green-50 border-green-200" },
-    rejected: { icon: XCircle, label: "Not Featured", color: "text-red-500", bg: "bg-red-50 border-red-200" },
+    pending: { icon: Clock, label: "Under Review", color: "text-warning", bg: "bg-warning/10 border-warning/20" },
+    approved: { icon: CheckCircle, label: "Featured", color: "text-success", bg: "bg-success/10 border-success/20" },
+    rejected: { icon: XCircle, label: "Not Featured", color: "text-destructive", bg: "bg-destructive/10 border-destructive/20" },
 };
 
 const TestimonialForm = () => {
@@ -158,13 +158,13 @@ const TestimonialForm = () => {
                     </div>
                     <div className="flex gap-0.5">
                         {[1, 2, 3, 4, 5].map((s) => (
-                            <Star key={s} className={`h-3.5 w-3.5 ${s <= existing.rating ? "fill-earth text-earth" : "text-muted-foreground/20"}`} />
+                            <Star key={s} className={`h-3.5 w-3.5 ${s <= existing.rating ? "fill-earth text-earth" : "text-muted-foreground"}`} />
                         ))}
                     </div>
                     <p className="text-sm italic text-muted-foreground">"{existing.content}"</p>
 
                     {existing.status === "rejected" && existing.rejection_note && (
-                        <p className="text-xs text-red-500 bg-red-100 rounded px-3 py-2">
+                        <p className="text-xs text-destructive bg-destructive/10 rounded px-3 py-2">
                             Note from reviewer: {existing.rejection_note}
                         </p>
                     )}
@@ -196,7 +196,8 @@ const TestimonialForm = () => {
                 <Label className="text-sm font-medium mb-2 block">Your Rating *</Label>
                 <div className="flex gap-1">
                     {[1, 2, 3, 4, 5].map((s) => (
-                        <button
+                        <button aria-label={`Rate ${s} out of 5`}
+                            aria-pressed={s <= rating}
                             key={s}
                             type="button"
                             onClick={() => setRating(s)}
@@ -205,7 +206,7 @@ const TestimonialForm = () => {
                             className="transition-transform hover:scale-110"
                         >
                             <Star
-                                className={`h-7 w-7 ${s <= (hoveredRating || rating) ? "fill-earth text-earth" : "text-muted-foreground/30"}`}
+                                className={`h-7 w-7 ${s <= (hoveredRating || rating) ? "fill-earth text-earth" : "text-muted-foreground"}`}
                             />
                         </button>
                     ))}

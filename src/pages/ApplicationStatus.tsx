@@ -4,33 +4,30 @@ import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Search, Clock, CheckCircle, XCircle, Eye, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import SEO from "@/components/SEO";
+import StatusBadge from "@/components/shared/StatusBadge";
+import { statusTone, TONE_CLASSES } from "@/lib/status";
 
-const statusConfig: Record<string, { label: string; color: string; icon: React.ElementType; description: string }> = {
+const statusConfig: Record<string, { label: string; icon: React.ElementType; description: string }> = {
   pending: {
     label: "Pending Review",
-    color: "bg-yellow-100 text-yellow-700 border-yellow-200",
     icon: Clock,
     description: "Your application has been received and is awaiting review by our partnerships team.",
   },
   reviewing: {
     label: "Under Review",
-    color: "bg-blue-100 text-blue-700 border-blue-200",
     icon: Eye,
     description: "Our team is actively reviewing your application. You'll receive an email once a decision is made.",
   },
   approved: {
     label: "Approved",
-    color: "bg-primary/10 text-primary border-primary/20",
     icon: CheckCircle,
     description: "Congratulations! Your application has been approved. Check your email for login credentials.",
   },
   rejected: {
     label: "Not Approved",
-    color: "bg-red-100 text-red-700 border-red-200",
     icon: XCircle,
     description: "Unfortunately, your application was not approved at this time. Check your email for details.",
   },
@@ -133,7 +130,7 @@ const ApplicationStatus = () => {
                       <Card key={app.id}>
                         <CardContent className="pt-6">
                           <div className="flex items-start gap-4">
-                            <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${config.color}`}>
+                            <div className={`w-10 h-10 rounded-full border flex items-center justify-center shrink-0 ${TONE_CLASSES[statusTone(app.status)]}`}>
                               <StatusIcon className="h-5 w-5" />
                             </div>
                             <div className="flex-1 min-w-0">
@@ -141,9 +138,7 @@ const ApplicationStatus = () => {
                                 <span className="font-mono text-sm font-semibold text-muted-foreground">
                                   Ref: #{ref}
                                 </span>
-                                <Badge variant="outline" className={config.color}>
-                                  {config.label}
-                                </Badge>
+                                <StatusBadge status={app.status}>{config.label}</StatusBadge>
                               </div>
                               <p className="text-sm text-muted-foreground mb-2">{config.description}</p>
                               <div className="flex gap-4 text-xs text-muted-foreground">

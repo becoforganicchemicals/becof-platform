@@ -68,7 +68,7 @@ const Wishlist = () => {
             <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
               {items.map((item, i) => (
                 <motion.div key={item.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}
-                  className="bg-card rounded-xl border border-border overflow-hidden hover:shadow-lg transition-all">
+                  className="bg-card rounded-2xl border border-border overflow-hidden hover:shadow-lg transition-all">
                   <Link to={`/products/${item.product.slug}`} className="block aspect-[2/3] bg-muted">
                     <img src={item.product.images?.[0] || "/placeholder.svg"} alt={item.product.name} className="w-full h-full object-cover" />
                   </Link>
@@ -80,7 +80,7 @@ const Wishlist = () => {
                       <Button size="sm" className="flex-1 gap-1" disabled={item.product.stock_quantity === 0} onClick={() => addToCart(item.product.id)}>
                         <ShoppingCart className="h-3.5 w-3.5" /> Add
                       </Button>
-                      <Button variant="outline" size="icon" className="text-destructive" onClick={() => remove(item.product_id)}>
+                      <Button variant="outline" size="icon" className="text-destructive" aria-label={`Remove ${item.product.name} from wishlist`} onClick={() => remove(item.product_id)}>
                         <Trash2 className="h-3.5 w-3.5" />
                       </Button>
                     </div>
