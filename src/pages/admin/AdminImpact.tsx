@@ -263,10 +263,10 @@ const AdminImpact = () => {
                                         <p className="text-xs text-muted-foreground">{m.label} · icon: {m.icon}</p>
                                     </div>
                                     <div className="flex gap-1">
-                                        <Button size="sm" variant="ghost" onClick={() => openEditMetric(m)} className="h-8 w-8 p-0">
+                                        <Button aria-label="Edit" size="sm" variant="ghost" onClick={() => openEditMetric(m)} className="h-8 w-8 p-0">
                                             <Pencil className="h-4 w-4" />
                                         </Button>
-                                        <Button size="sm" variant="ghost" onClick={() => deleteMetric(m.id)} className="h-8 w-8 p-0 text-red-500 hover:bg-red-50">
+                                        <Button aria-label="Delete" size="sm" variant="ghost" onClick={() => deleteMetric(m.id)} className="h-8 w-8 p-0 text-destructive hover:bg-destructive/10">
                                             <Trash2 className="h-4 w-4" />
                                         </Button>
                                     </div>
@@ -342,17 +342,17 @@ const AdminImpact = () => {
                                     </span>
                                     <div className="flex gap-1">
                                         <a href={r.file_url} target="_blank" rel="noopener noreferrer">
-                                            <Button size="sm" variant="ghost" className="h-8 w-8 p-0" title="View/Download">
+                                            <Button aria-label="View/Download" size="sm" variant="ghost" className="h-8 w-8 p-0" title="View/Download">
                                                 <Download className="h-4 w-4" />
                                             </Button>
                                         </a>
-                                        <Button size="sm" variant="ghost" onClick={() => toggleReport(r)} className="h-8 w-8 p-0" title={r.published ? "Hide" : "Publish"}>
+                                        <Button aria-label={r.published ? "Hide" : "Publish"} size="sm" variant="ghost" onClick={() => toggleReport(r)} className="h-8 w-8 p-0" title={r.published ? "Hide" : "Publish"}>
                                             {r.published ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                                         </Button>
-                                        <Button size="sm" variant="ghost" onClick={() => openEditReport(r)} className="h-8 w-8 p-0">
+                                        <Button aria-label="Edit" size="sm" variant="ghost" onClick={() => openEditReport(r)} className="h-8 w-8 p-0">
                                             <Pencil className="h-4 w-4" />
                                         </Button>
-                                        <Button size="sm" variant="ghost" onClick={() => deleteReport(r.id)} className="h-8 w-8 p-0 text-red-500 hover:bg-red-50">
+                                        <Button aria-label="Delete" size="sm" variant="ghost" onClick={() => deleteReport(r.id)} className="h-8 w-8 p-0 text-destructive hover:bg-destructive/10">
                                             <Trash2 className="h-4 w-4" />
                                         </Button>
                                     </div>
@@ -402,7 +402,7 @@ const AdminImpact = () => {
                                         onClick={() => setReportForm(prev => ({ ...prev, published: !prev.published }))}
                                         className={`w-10 h-5 rounded-full transition-colors relative cursor-pointer ${reportForm.published ? "bg-primary" : "bg-muted-foreground/40"}`}
                                     >
-                                        <div className={`absolute top-0.5 w-4 h-4 rounded-full bg-card shadow transition-transform ${reportForm.published ? "translate-x-5" : "translate-x-0.5"}`} />
+                                        <div className={`absolute top-0.5 w-4 h-4 rounded-full bg-card shadow-sm transition-transform ${reportForm.published ? "translate-x-5" : "translate-x-0.5"}`} />
                                     </div>
                                     <span className="text-sm text-muted-foreground">{reportForm.published ? "Published" : "Hidden"}</span>
                                 </div>
@@ -429,18 +429,18 @@ const AdminImpact = () => {
                             <p className="col-span-3 text-center text-muted-foreground py-10 text-sm">No awards yet.</p>
                         )}
                         {awards.map((a) => (
-                            <div key={a.id} className="bg-card border border-border rounded-2xl overflow-hidden hover:shadow-md transition-all group">
-                                <div className="h-36 bg-gradient-to-br from-amber-50 to-yellow-100 flex items-center justify-center overflow-hidden relative p-4">
+                            <div key={a.id} className="bg-card border border-border rounded-2xl overflow-hidden hover:shadow-lg transition-all group">
+                                <div className="h-36 bg-earth/10 flex items-center justify-center overflow-hidden relative p-4">
                                     {a.image_url
                                         ? <img src={a.image_url} alt={a.name} className="max-w-full max-h-full object-contain" />
-                                        : <Award className="h-12 w-12 text-amber-400" />
+                                        : <Award className="h-12 w-12 text-warning" />
                                     }
                                     {/* action overlay */}
                                     <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
-                                        <Button size="sm" variant="secondary" onClick={() => openEditAward(a)} className="h-8 w-8 p-0">
+                                        <Button aria-label="Edit" size="sm" variant="secondary" onClick={() => openEditAward(a)} className="h-8 w-8 p-0">
                                             <Pencil className="h-4 w-4" />
                                         </Button>
-                                        <Button size="sm" variant="destructive" onClick={() => deleteAward(a.id)} className="h-8 w-8 p-0">
+                                        <Button aria-label="Delete" size="sm" variant="destructive" onClick={() => deleteAward(a.id)} className="h-8 w-8 p-0">
                                             <Trash2 className="h-4 w-4" />
                                         </Button>
                                     </div>
@@ -481,7 +481,7 @@ const AdminImpact = () => {
                                         className="block w-full text-sm text-muted-foreground file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/20"
                                     />
                                     {awardForm.image_url && !awardImageFile && (
-                                        <div className="mt-2 h-20 rounded-lg border bg-gradient-to-br from-amber-50 to-yellow-100 flex items-center justify-center overflow-hidden p-2">
+                                        <div className="mt-2 h-20 rounded-lg border bg-earth/10 flex items-center justify-center overflow-hidden p-2">
                                             <img src={awardForm.image_url} alt="current" className="max-w-full max-h-full object-contain" />
                                         </div>
                                     )}

@@ -56,10 +56,10 @@ const PARTNER_TYPE_OPTIONS = [
 ];
 
 const statusStyle = (s: string) => ({
-    pending: { class: "bg-yellow-100 text-yellow-700", icon: Clock },
-    reviewing: { class: "bg-blue-100 text-blue-700", icon: Eye },
+    pending: { class: "bg-warning/10 text-warning", icon: Clock },
+    reviewing: { class: "bg-info/10 text-info", icon: Eye },
     approved: { class: "bg-primary/10 text-primary", icon: CheckCircle },
-    rejected: { class: "bg-red-100 text-red-700", icon: XCircle },
+    rejected: { class: "bg-destructive/10 text-destructive", icon: XCircle },
 }[s] || { class: "bg-muted text-muted-foreground", icon: Clock });
 
 /* ══════════════════════════════════════════════════════════════════ */
@@ -320,9 +320,9 @@ const AdminPartners = () => {
             {/* header */}
             <div className="flex items-center justify-between">
                 <div>
-                    <h2 className="text-xl font-bold flex items-center gap-2">
+                    <h1 className="text-2xl font-bold flex items-center gap-2">
                         <Users className="h-5 w-5" /> Partner Management
-                    </h2>
+                    </h1>
                     <p className="text-sm text-muted-foreground mt-0.5">
                         {stats.total} applications · {profiles.length} profiles published
                     </p>
@@ -335,10 +335,10 @@ const AdminPartners = () => {
             {/* stats bar */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 {[
-                    { label: "Pending", count: stats.pending, color: "bg-yellow-50 border-yellow-200 text-yellow-700" },
-                    { label: "Reviewing", count: stats.reviewing, color: "bg-blue-50 border-blue-200 text-blue-700" },
+                    { label: "Pending", count: stats.pending, color: "bg-warning/10 border-warning/20 text-warning" },
+                    { label: "Reviewing", count: stats.reviewing, color: "bg-info/10 border-info/20 text-info" },
                     { label: "Approved", count: stats.approved, color: "bg-primary/10 border-primary/30 text-primary" },
-                    { label: "Rejected", count: stats.rejected, color: "bg-red-50 border-red-200 text-red-700" },
+                    { label: "Rejected", count: stats.rejected, color: "bg-destructive/10 border-destructive/20 text-destructive" },
                 ].map(s => (
                     <div key={s.label} className={`rounded-xl border p-4 ${s.color}`}>
                         <p className="text-2xl font-bold">{s.count}</p>
@@ -475,13 +475,13 @@ const AdminPartners = () => {
                                                 )}
 
                                                 {app.admin_notes && (
-                                                    <div className="bg-amber-50 border border-amber-100 rounded-lg p-3">
-                                                        <p className="text-xs font-medium text-amber-700">Admin notes: {app.admin_notes}</p>
+                                                    <div className="bg-warning/10 border border-warning/20 rounded-lg p-3">
+                                                        <p className="text-xs font-medium text-warning">Admin notes: {app.admin_notes}</p>
                                                     </div>
                                                 )}
                                                 {app.rejection_reason && (
-                                                    <div className="bg-red-50 border border-red-100 rounded-lg p-3">
-                                                        <p className="text-xs font-medium text-red-700">Rejection reason: {app.rejection_reason}</p>
+                                                    <div className="bg-destructive/10 border border-destructive/20 rounded-lg p-3">
+                                                        <p className="text-xs font-medium text-destructive">Rejection reason: {app.rejection_reason}</p>
                                                     </div>
                                                 )}
 
@@ -527,16 +527,16 @@ const AdminPartners = () => {
                         )}
 
                         {profiles.map(profile => (
-                            <div key={profile.id} className="bg-card border border-border rounded-2xl overflow-hidden hover:shadow-md transition-all">
+                            <div key={profile.id} className="bg-card border border-border rounded-2xl overflow-hidden hover:shadow-lg transition-all">
                                 <div className="h-16 bg-gradient-to-br from-primary to-secondary relative">
                                     {profile.featured && (
-                                        <span className="absolute top-2 right-2 bg-amber-400 text-amber-900 text-xs font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
+                                        <span className="absolute top-2 right-2 bg-earth text-earth-foreground text-xs font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
                                             <Star className="h-3 w-3" /> Featured
                                         </span>
                                     )}
                                 </div>
                                 <div className="relative z-10 px-4 -mt-6 mb-2">
-                                    <div className="w-12 h-12 rounded-xl border-2 border-background shadow bg-background flex items-center justify-center overflow-hidden p-1.5">
+                                    <div className="w-12 h-12 rounded-xl border-2 border-background shadow-sm bg-background flex items-center justify-center overflow-hidden p-1.5">
                                         {profile.logo_url
                                             ? <img src={profile.logo_url} alt={profile.display_name} className="max-w-full max-h-full object-contain" />
                                             : <Building2 className="h-6 w-6 text-muted-foreground/40" />
@@ -557,19 +557,19 @@ const AdminPartners = () => {
                                         )}
                                     </div>
                                     <div className="flex gap-1 mt-3">
-                                        <Button size="sm" variant="ghost" onClick={() => openProfileDialog(profile)} className="h-8 w-8 p-0">
+                                        <Button aria-label="Edit" size="sm" variant="ghost" onClick={() => openProfileDialog(profile)} className="h-8 w-8 p-0">
                                             <Pencil className="h-4 w-4" />
                                         </Button>
-                                        <Button size="sm" variant="ghost" onClick={() => toggleField(profile.id, "published", profile.published)}
+                                        <Button aria-label={profile.published ? "Unpublish" : "Publish"} size="sm" variant="ghost" onClick={() => toggleField(profile.id, "published", profile.published)}
                                             className="h-8 w-8 p-0" title={profile.published ? "Unpublish" : "Publish"}>
                                             {profile.published ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                                         </Button>
-                                        <Button size="sm" variant="ghost" onClick={() => toggleField(profile.id, "featured", profile.featured)}
-                                            className={`h-8 w-8 p-0 ${profile.featured ? "text-amber-500" : ""}`} title="Toggle featured">
+                                        <Button aria-label="Toggle featured" size="sm" variant="ghost" onClick={() => toggleField(profile.id, "featured", profile.featured)}
+                                            className={`h-8 w-8 p-0 ${profile.featured ? "text-warning" : ""}`} title="Toggle featured">
                                             <Star className="h-4 w-4" />
                                         </Button>
-                                        <Button size="sm" variant="ghost" onClick={() => deleteProfile(profile.id)}
-                                            className="h-8 w-8 p-0 text-red-500 hover:bg-red-50 ml-auto">
+                                        <Button aria-label="Delete" size="sm" variant="ghost" onClick={() => deleteProfile(profile.id)}
+                                            className="h-8 w-8 p-0 text-destructive hover:bg-destructive/10 ml-auto">
                                             <Trash2 className="h-4 w-4" />
                                         </Button>
                                     </div>
@@ -633,7 +633,7 @@ const AdminPartners = () => {
                                 placeholder="Internal notes not visible to applicant…" className="resize-none" />
                         </div>
 
-                        <div className="bg-blue-50 border border-blue-100 rounded-lg p-3 text-xs text-blue-700">
+                        <div className="bg-info/10 border border-info/20 rounded-lg p-3 text-xs text-info">
                             An email will be sent to the applicant when you save.
                             {newStatus === "approved" && " They will receive a temporary password and portal login link."}
                         </div>
@@ -765,13 +765,13 @@ const AdminPartners = () => {
                         <div className="flex gap-4">
                             <div className="flex items-center gap-2 cursor-pointer" onClick={() => setProfileForm(p => ({ ...p, published: !p.published }))}>
                                 <div className={`w-9 h-5 rounded-full relative transition-colors ${profileForm.published ? "bg-primary" : "bg-muted-foreground/30"}`}>
-                                    <div className={`absolute top-0.5 w-4 h-4 bg-background rounded-full shadow transition-transform ${profileForm.published ? "translate-x-4" : "translate-x-0.5"}`} />
+                                    <div className={`absolute top-0.5 w-4 h-4 bg-background rounded-full shadow-sm transition-transform ${profileForm.published ? "translate-x-4" : "translate-x-0.5"}`} />
                                 </div>
                                 <span className="text-sm text-muted-foreground">Published</span>
                             </div>
                             <div className="flex items-center gap-2 cursor-pointer" onClick={() => setProfileForm(p => ({ ...p, featured: !p.featured }))}>
-                                <div className={`w-9 h-5 rounded-full relative transition-colors ${profileForm.featured ? "bg-amber-500" : "bg-muted-foreground/30"}`}>
-                                    <div className={`absolute top-0.5 w-4 h-4 bg-background rounded-full shadow transition-transform ${profileForm.featured ? "translate-x-4" : "translate-x-0.5"}`} />
+                                <div className={`w-9 h-5 rounded-full relative transition-colors ${profileForm.featured ? "bg-warning" : "bg-muted-foreground/30"}`}>
+                                    <div className={`absolute top-0.5 w-4 h-4 bg-background rounded-full shadow-sm transition-transform ${profileForm.featured ? "translate-x-4" : "translate-x-0.5"}`} />
                                 </div>
                                 <span className="text-sm text-muted-foreground">Featured</span>
                             </div>

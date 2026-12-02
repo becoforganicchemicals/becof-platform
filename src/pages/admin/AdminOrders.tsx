@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { logAdminActivity } from "@/lib/audit-logger";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import StatusBadge from "@/components/shared/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -37,28 +38,6 @@ interface CustomOrder {
   notes?: string; created_at: string;
   mpesa_checkout_request_id?: string | null; payment_status?: string | null;
 }
-
-const statusColor = (s: string) => {
-  const map: Record<string, string> = {
-    received: "bg-blue-100 text-blue-800",
-    processing: "bg-yellow-100 text-yellow-800",
-    confirmed: "bg-primary/10 text-primary",
-    dispatched: "bg-purple-100 text-purple-800",
-    out_for_delivery: "bg-orange-100 text-orange-800",
-    delivered: "bg-green-100 text-green-800",
-    cancelled: "bg-red-100 text-red-800",
-    refunded: "bg-gray-100 text-gray-800",
-    // custom statuses
-    pending: "bg-yellow-100 text-yellow-700",
-    reviewing: "bg-orange-100 text-orange-700",
-    ready: "bg-teal-100 text-teal-700",
-    deposit_paid: "bg-cyan-100 text-cyan-700",
-    fulfilled: "bg-primary/10 text-primary",
-    paid: "bg-primary/10 text-primary",
-    awaiting_pin: "bg-yellow-100 text-yellow-700",
-  };
-  return map[s] || "bg-muted text-muted-foreground";
-};
 
 /* ═══════════════════════════════════════════════════════════════ */
 const AdminOrders = () => {
@@ -284,9 +263,9 @@ const AdminOrders = () => {
       {/* header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-xl font-bold flex items-center gap-2">
+          <h1 className="text-2xl font-bold flex items-center gap-2">
             <ShoppingCart className="h-5 w-5" /> Orders
-          </h2>
+          </h1>
           <p className="text-sm text-muted-foreground mt-0.5">
             {orders.length} standard · {customOrders.length} custom
           </p>
@@ -337,13 +316,9 @@ const AdminOrders = () => {
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="font-mono text-sm font-semibold text-foreground">#{orderRef(order.id)}</span>
-                        <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${statusColor(order.status)}`}>
-                          {order.status?.replace(/_/g, " ")}
-                        </span>
+                        <StatusBadge status={order.status} />
                         {(order as any).payment_status && (
-                          <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${statusColor((order as any).payment_status)}`}>
-                            {(order as any).payment_status?.replace(/_/g, " ")}
-                          </span>
+                          <StatusBadge status={(order as any).payment_status} />
                         )}
                       </div>
                       <p className="text-sm text-muted-foreground mt-0.5">
@@ -477,11 +452,9 @@ const AdminOrders = () => {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="font-mono text-sm font-semibold text-foreground">#{orderRef(order.id)}</span>
-                      <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${statusColor(order.status)}`}>
-                        {order.status.replace(/_/g, " ")}
-                      </span>
+                      <StatusBadge status={order.status} />
                       {order.deposit_paid && (
-                        <span className="text-xs px-2 py-0.5 rounded-full font-medium bg-primary/10 text-primary">
+                        <span className="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-bold bg-primary/10 text-primary border-primary/20">
                           Deposit Paid
                         </span>
                       )}
@@ -532,8 +505,8 @@ const AdminOrders = () => {
                     {order.notes && <p className="text-xs text-muted-foreground italic">Customer notes: {order.notes}</p>}
 
                     {order.admin_notes && (
-                      <div className="bg-amber-50 border border-amber-100 rounded-lg p-3">
-                        <p className="text-xs font-medium text-amber-700">Admin notes: {order.admin_notes}</p>
+                      <div className="bg-warning/10 border border-warning/20 rounded-lg p-3">
+                        <p className="text-xs font-medium text-warning">Admin notes: {order.admin_notes}</p>
                       </div>
                     )}
 
@@ -630,7 +603,7 @@ const AdminOrders = () => {
               />
             </div>
 
-            <div className="bg-blue-50 border border-blue-100 rounded-lg p-3 text-xs text-blue-700">
+            <div className="bg-info/10 border border-info/20 rounded-lg p-3 text-xs text-info">
               An email notification will automatically be sent to the customer when you save.
             </div>
 

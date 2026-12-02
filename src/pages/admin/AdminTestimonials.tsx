@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import StatusBadge from "@/components/shared/StatusBadge";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -33,12 +34,6 @@ interface Testimonial {
 }
 
 type FilterStatus = "all" | "pending" | "approved" | "rejected";
-
-const statusBadge = {
-    pending: <Badge variant="outline" className="text-yellow-600 border-yellow-300 bg-yellow-50">Pending</Badge>,
-    approved: <Badge variant="outline" className="text-green-600 border-green-300 bg-green-50">Approved</Badge>,
-    rejected: <Badge variant="outline" className="text-red-500 border-red-300 bg-red-50">Rejected</Badge>,
-};
 
 const AdminTestimonials = () => {
     const { user } = useAuth();
@@ -138,7 +133,7 @@ const AdminTestimonials = () => {
                     >
                         {f}
                         {f === "pending" && counts.pending > 0 && (
-                            <span className="ml-1.5 bg-yellow-500 text-white text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center">
+                            <span className="ml-1.5 bg-warning text-white text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center">
                                 {counts.pending}
                             </span>
                         )}
@@ -163,7 +158,7 @@ const AdminTestimonials = () => {
                             initial={{ opacity: 0, y: 10 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ delay: i * 0.04 }}
-                            className="bg-card rounded-xl border border-border p-5 space-y-4"
+                            className="bg-card rounded-2xl border border-border p-5 space-y-4"
                         >
                             {/* Header */}
                             <div className="flex items-start justify-between gap-4">
@@ -182,7 +177,7 @@ const AdminTestimonials = () => {
                                     </div>
                                 </div>
                                 <div className="flex items-center gap-2 shrink-0">
-                                    {statusBadge[t.status]}
+                                    <StatusBadge status={t.status} />
                                     {t.status === "approved" && (
                                         <Badge variant={t.featured ? "default" : "outline"} className="text-xs">
                                             {t.featured ? "Featured" : "Not Featured"}
@@ -196,7 +191,7 @@ const AdminTestimonials = () => {
                                 {[1, 2, 3, 4, 5].map((s) => (
                                     <Star
                                         key={s}
-                                        className={`h-3.5 w-3.5 ${s <= t.rating ? "fill-earth text-earth" : "text-muted-foreground/20"}`}
+                                        className={`h-3.5 w-3.5 ${s <= t.rating ? "fill-earth text-earth" : "text-muted-foreground"}`}
                                     />
                                 ))}
                             </div>
@@ -207,7 +202,7 @@ const AdminTestimonials = () => {
                             </blockquote>
 
                             {t.rejection_note && (
-                                <p className="text-xs bg-red-50 text-red-500 border border-red-200 rounded px-3 py-2">
+                                <p className="text-xs bg-destructive/10 text-destructive border border-destructive/20 rounded px-3 py-2">
                                     Internal note: {t.rejection_note}
                                 </p>
                             )}
@@ -223,7 +218,7 @@ const AdminTestimonials = () => {
                                     <>
                                         <Button
                                             size="sm"
-                                            className="gap-1.5 bg-green-600 hover:bg-green-700"
+                                            className="gap-1.5 bg-success hover:bg-success/90"
                                             disabled={actionId === t.id}
                                             onClick={() => updateStatus(t.id, "approved")}
                                         >
@@ -264,7 +259,7 @@ const AdminTestimonials = () => {
                                     <Button
                                         size="sm"
                                         variant="outline"
-                                        className="gap-1.5 text-green-600 border-green-300"
+                                        className="gap-1.5 text-success border-success/20"
                                         disabled={actionId === t.id}
                                         onClick={() => updateStatus(t.id, "approved")}
                                     >

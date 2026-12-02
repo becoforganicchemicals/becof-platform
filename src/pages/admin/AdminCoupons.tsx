@@ -127,10 +127,10 @@ const AdminCoupons = () => {
       {/* ── Header ── */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-xl font-bold flex items-center gap-2 text-foreground">
+          <h1 className="text-2xl font-bold flex items-center gap-2 text-foreground">
             <Tag className="h-5 w-5 text-primary" />
             Coupons
-          </h2>
+          </h1>
           <p className="text-sm text-muted-foreground mt-0.5">
             {coupons.length} total · {coupons.filter(c => c.is_active && !isExpired(c) && !isExhausted(c)).length} usable now
           </p>
@@ -321,10 +321,10 @@ const AdminCoupons = () => {
                 </button>
 
                 <div className="flex items-center gap-1 shrink-0">
-                  <Button size="sm" variant="ghost" onClick={() => openEdit(c)} className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground">
+                  <Button aria-label="Edit" size="sm" variant="ghost" onClick={() => openEdit(c)} className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground">
                     <Edit className="h-3.5 w-3.5" />
                   </Button>
-                  <Button size="sm" variant="ghost" onClick={() => confirmDelete(c.id, c.code)} className="h-8 w-8 p-0 text-muted-foreground/50 hover:text-red-500 hover:bg-red-50">
+                  <Button aria-label="Delete" size="sm" variant="ghost" onClick={() => confirmDelete(c.id, c.code)} className="h-8 w-8 p-0 text-muted-foreground hover:text-destructive hover:bg-destructive/10">
                     <Trash2 className="h-3.5 w-3.5" />
                   </Button>
                 </div>

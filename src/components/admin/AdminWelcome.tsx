@@ -1,4 +1,5 @@
 import { useState } from "react";
+import StatusBadge from "@/components/shared/StatusBadge";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -219,14 +220,14 @@ const AdminWelcome = ({ mode = "welcome" }: AdminWelcomeProps) => {
 
       {isRequestMore ? (
         <>
-          <h3 className="text-xl font-bold mb-2 text-center">Request Additional Access</h3>
+          <h1 className="text-2xl font-bold mb-2 text-center">Request Additional Access</h1>
           <p className="text-muted-foreground mb-1 text-center">
             You currently have access to some modules. Select additional modules below to request more permissions.
           </p>
         </>
       ) : (
         <>
-          <h3 className="text-xl font-bold mb-2 text-center">Welcome to Becof Admin</h3>
+          <h1 className="text-2xl font-bold mb-2 text-center">Welcome to Becof Admin</h1>
           <p className="text-muted-foreground mb-1 text-center">
             Your account is set up, but you don't have any module permissions yet.
           </p>
@@ -264,7 +265,7 @@ const AdminWelcome = ({ mode = "welcome" }: AdminWelcomeProps) => {
                   return (
                     <label
                       key={perm.id}
-                      className={`flex items-center gap-3 p-3 rounded-lg border transition-colors ${
+                      className={`flex items-center gap-3 p-3 rounded-2xl border transition-colors ${
                         isGranted
                           ? "bg-muted/30 border-border opacity-60 cursor-default"
                           : isDisabled
@@ -324,7 +325,7 @@ const AdminWelcome = ({ mode = "welcome" }: AdminWelcomeProps) => {
             {requestHistory.map((entry) => (
               <div
                 key={entry.id}
-                className="flex items-start justify-between gap-3 p-3 rounded-lg border border-border bg-card"
+                className="flex items-start justify-between gap-3 p-3 rounded-2xl border border-border bg-card"
               >
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium">
@@ -357,26 +358,8 @@ function formatPermName(name: string) {
 }
 
 function RequestStatusBadge({ status }: { status: "pending" | "approved" | "denied" }) {
-  switch (status) {
-    case "pending":
-      return (
-        <Badge variant="outline" className="gap-1 text-xs shrink-0">
-          <Clock className="h-3 w-3" /> Pending
-        </Badge>
-      );
-    case "approved":
-      return (
-        <Badge variant="secondary" className="gap-1 text-xs shrink-0 bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400">
-          <CheckCircle2 className="h-3 w-3" /> Approved
-        </Badge>
-      );
-    case "denied":
-      return (
-        <Badge variant="secondary" className="gap-1 text-xs shrink-0 bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400">
-          <XCircle className="h-3 w-3" /> Denied
-        </Badge>
-      );
-  }
+  const icon = status === "approved" ? CheckCircle2 : status === "denied" ? XCircle : Clock;
+  return <StatusBadge status={status} icon={icon} className="shrink-0" />;
 }
 
 export default AdminWelcome;

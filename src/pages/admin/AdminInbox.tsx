@@ -166,7 +166,7 @@ const AdminInbox = () => {
             {/* ─── Header ─── */}
             <div className="flex items-center justify-between">
                 <div>
-                    <h2 className="text-xl font-bold flex items-center gap-2">
+                    <h1 className="text-2xl font-bold flex items-center gap-2">
                         <Inbox className="h-5 w-5" />
                         Contact Inbox
                         {unreadCount > 0 && (
@@ -174,7 +174,7 @@ const AdminInbox = () => {
                                 {unreadCount} new
                             </span>
                         )}
-                    </h2>
+                    </h1>
                     <p className="text-sm text-muted-foreground mt-0.5">
                         {messages.length} total · {unreadCount} unread · {repliedCount} replied
                     </p>
@@ -276,7 +276,7 @@ const AdminInbox = () => {
                 {/* ── Message detail ── */}
                 <div className="lg:col-span-3">
                     {!selectedMessage ? (
-                        <div className="bg-card border border-border rounded-xl flex flex-col items-center justify-center py-24 text-muted-foreground/50">
+                        <div className="bg-card border border-border rounded-2xl flex flex-col items-center justify-center py-24 text-muted-foreground">
                             <MailOpen className="h-12 w-12 mb-3 opacity-40" />
                             <p className="text-sm">Select a message to read it</p>
                         </div>
@@ -348,7 +348,7 @@ const AdminInbox = () => {
                                 {/* message body */}
                                 <div>
                                     <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">Message</p>
-                                    <div className="bg-card border border-border rounded-xl p-5">
+                                    <div className="bg-card border border-border rounded-2xl p-5">
                                         <p className="text-foreground text-sm leading-relaxed whitespace-pre-line">
                                             {selectedMessage.message}
                                         </p>
@@ -388,7 +388,7 @@ const AdminInbox = () => {
                                     {/* Delete */}
                                     <Button
                                         variant="ghost"
-                                        className="gap-2 text-red-500 hover:bg-red-50 hover:text-red-600 ml-auto"
+                                        className="gap-2 text-destructive hover:bg-destructive/10 hover:text-destructive ml-auto"
                                         onClick={() => {
                                             if (confirm("Delete this message? This cannot be undone.")) {
                                                 deleteMessage.mutate(selectedMessage.id);

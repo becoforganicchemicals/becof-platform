@@ -17,16 +17,16 @@ const TYPE_CONFIG: Record<string, {
   bg: string;
   label: string;
 }> = {
-  new_order: { icon: ShoppingCart, color: "text-blue-600", bg: "bg-blue-50", label: "New Order" },
-  low_stock: { icon: AlertTriangle, color: "text-amber-600", bg: "bg-amber-50", label: "Low Stock" },
-  out_of_stock: { icon: Package, color: "text-red-600", bg: "bg-red-50", label: "Out of Stock" },
+  new_order: { icon: ShoppingCart, color: "text-info", bg: "bg-info/10", label: "New Order" },
+  low_stock: { icon: AlertTriangle, color: "text-warning", bg: "bg-warning/10", label: "Low Stock" },
+  out_of_stock: { icon: Package, color: "text-destructive", bg: "bg-destructive/10", label: "Out of Stock" },
   payment_received: { icon: Check, color: "text-primary", bg: "bg-primary/10", label: "Payment" },
-  order_ready: { icon: Star, color: "text-violet-600", bg: "bg-violet-50", label: "Order Ready" },
+  order_ready: { icon: Star, color: "text-accent", bg: "bg-accent/10", label: "Order Ready" },
   order_updated: { icon: Info, color: "text-muted-foreground", bg: "bg-muted/50", label: "Order Update" },
-  new_application: { icon: Users, color: "text-teal-600", bg: "bg-teal-50", label: "Application" },
-  new_message: { icon: Mail, color: "text-indigo-600", bg: "bg-indigo-50", label: "Message" },
-  access_request: { icon: Shield, color: "text-purple-600", bg: "bg-purple-50", label: "Access Request" },
-  access_denied: { icon: X, color: "text-red-600", bg: "bg-red-50", label: "Access Denied" },
+  new_application: { icon: Users, color: "text-info", bg: "bg-info/10", label: "Application" },
+  new_message: { icon: Mail, color: "text-info", bg: "bg-info/10", label: "Message" },
+  access_request: { icon: Shield, color: "text-accent", bg: "bg-accent/10", label: "Access Request" },
+  access_denied: { icon: X, color: "text-destructive", bg: "bg-destructive/10", label: "Access Denied" },
 };
 
 const DEFAULT_CONFIG = { icon: Bell, color: "text-muted-foreground", bg: "bg-muted/50", label: "Alert" };
@@ -266,7 +266,7 @@ const AdminNotifications = () => {
       {/* ── Header ── */}
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
-          <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
+          <h1 className="text-2xl font-bold text-foreground flex items-center gap-2">
             <Bell className="h-5 w-5 text-primary" />
             Alerts & Notifications
             {unreadCount > 0 && (
@@ -274,7 +274,7 @@ const AdminNotifications = () => {
                 {unreadCount} new
               </span>
             )}
-          </h2>
+          </h1>
           <p className="text-sm text-muted-foreground mt-0.5">
             {notifications.length} total · auto-refreshes every 30s
           </p>
@@ -307,8 +307,8 @@ const AdminNotifications = () => {
         {[
           { label: "Total", value: notifications.length, color: "bg-muted/50 border-border text-foreground" },
           { label: "Unread", value: unreadCount, color: "bg-primary/10 border-primary/30 text-primary" },
-          { label: "Orders", value: notifications.filter(n => ["new_order", "payment_received", "order_ready", "order_updated"].includes(n.type)).length, color: "bg-blue-50 border-blue-200 text-blue-700" },
-          { label: "Stock", value: notifications.filter(n => ["low_stock", "out_of_stock"].includes(n.type)).length, color: "bg-amber-50 border-amber-200 text-amber-700" },
+          { label: "Orders", value: notifications.filter(n => ["new_order", "payment_received", "order_ready", "order_updated"].includes(n.type)).length, color: "bg-info/10 border-info/20 text-info" },
+          { label: "Stock", value: notifications.filter(n => ["low_stock", "out_of_stock"].includes(n.type)).length, color: "bg-warning/10 border-warning/20 text-warning" },
         ].map(s => (
           <div key={s.label} className={`rounded-xl border p-3 ${s.color}`}>
             <p className="text-2xl font-bold">{s.value}</p>
@@ -345,7 +345,7 @@ const AdminNotifications = () => {
           <Button
             size="sm"
             variant="outline"
-            className="gap-1.5 text-xs border-red-200 text-red-600 hover:bg-red-50"
+            className="gap-1.5 text-xs border-destructive/20 text-destructive hover:bg-destructive/10"
             onClick={() => {
               if (confirm(`Delete ${selected.size} notification(s)?`)) deleteSelected.mutate([...selected]);
             }}
@@ -386,7 +386,7 @@ const AdminNotifications = () => {
           <div className="py-20 text-center">
             <BellOff className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
             <p className="text-muted-foreground text-sm font-medium">No notifications here</p>
-            <p className="text-muted-foreground/40 text-xs mt-1">
+            <p className="text-muted-foreground text-xs mt-1">
               {filter !== "all" ? "Try switching to a different filter." : "You're all caught up!"}
             </p>
           </div>
@@ -430,7 +430,7 @@ const AdminNotifications = () => {
                   )}
                 </div>
                 <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">{n.message}</p>
-                <p className="text-xs text-muted-foreground/40 mt-1.5">{formatTime(n.created_at)}</p>
+                <p className="text-xs text-muted-foreground mt-1.5">{formatTime(n.created_at)}</p>
               </div>
 
               {/* approve button for access requests */}
@@ -454,7 +454,7 @@ const AdminNotifications = () => {
                     variant="outline"
                     onClick={() => handleDeny(n)}
                     disabled={approvingId === n.id || denyingId === n.id}
-                    className="gap-1.5 text-xs border-red-200 text-red-600 hover:bg-red-50"
+                    className="gap-1.5 text-xs border-destructive/20 text-destructive hover:bg-destructive/10"
                   >
                     {denyingId === n.id ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -468,10 +468,10 @@ const AdminNotifications = () => {
 
               {/* mark read button */}
               {!n.is_read && (
-                <button
+                <button aria-label="Mark as read"
                   onClick={() => markRead.mutate(n.id)}
                   title="Mark as read"
-                  className="w-7 h-7 flex items-center justify-center rounded-lg text-muted-foreground/40 hover:text-primary hover:bg-primary/10 transition-colors shrink-0 mt-0.5"
+                  className="w-7 h-7 flex items-center justify-center rounded-lg text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors shrink-0 mt-0.5"
                 >
                   <Check className="h-3.5 w-3.5" />
                 </button>

@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import StatusBadge from "@/components/shared/StatusBadge";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -12,13 +13,6 @@ import {
   Megaphone, Users, Search, Loader2, CheckCircle2, XCircle, PauseCircle,
   PlayCircle, Banknote, Settings2, Clock, Wallet,
 } from "lucide-react";
-
-const STATUS_META: Record<string, { label: string; color: string }> = {
-  pending: { label: "Pending", color: "bg-amber-100 text-amber-700 border-amber-200" },
-  approved: { label: "Approved", color: "bg-emerald-100 text-emerald-700 border-emerald-200" },
-  rejected: { label: "Rejected", color: "bg-red-100 text-red-700 border-red-200" },
-  suspended: { label: "Suspended", color: "bg-muted text-muted-foreground border-border" },
-};
 
 const AdminAffiliates = () => {
   const { user } = useAuth();
@@ -201,9 +195,9 @@ const AdminAffiliates = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-xl font-bold flex items-center gap-2 text-foreground">
+        <h1 className="text-2xl font-bold flex items-center gap-2 text-foreground">
           <Megaphone className="h-5 w-5 text-primary" /> Affiliate Program
-        </h2>
+        </h1>
         <p className="text-sm text-muted-foreground mt-0.5">
           Commission is only ever awarded once an order is delivered and paid for — never on a click or a refunded sale.
         </p>
@@ -213,7 +207,7 @@ const AdminAffiliates = () => {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {[
           { label: "Active Affiliates", value: stats.total, icon: Users, color: "bg-primary/10 border-primary/30 text-primary" },
-          { label: "Pending Applications", value: stats.pendingApps, icon: Clock, color: "bg-amber-50 border-amber-200 text-amber-700" },
+          { label: "Pending Applications", value: stats.pendingApps, icon: Clock, color: "bg-warning/10 border-warning/20 text-warning" },
           { label: "Pending Payouts", value: `KES ${stats.pendingPayoutAmount.toLocaleString()}`, icon: Banknote, color: "bg-muted/50 border-border text-foreground" },
           { label: "Paid Out (Lifetime)", value: `KES ${stats.paidLifetime.toLocaleString()}`, icon: Wallet, color: "bg-muted/50 border-border text-foreground" },
         ].map(s => (
@@ -288,14 +282,13 @@ const AdminAffiliates = () => {
         ) : (
           <div className="divide-y divide-border max-h-[32rem] overflow-y-auto">
             {filteredAffiliates.map(a => {
-              const meta = STATUS_META[a.status] ?? STATUS_META.approved;
               const bal = balanceFor(a.id);
               return (
                 <div key={a.id} className="flex items-center justify-between gap-3 px-4 py-3 flex-wrap">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <p className="text-sm font-medium">{nameFor(a.user_id)}{a.business_name && ` — ${a.business_name}`}</p>
-                      <span className={`inline-flex items-center text-[10px] font-semibold px-2 py-0.5 rounded-full border ${meta.color}`}>{meta.label}</span>
+                      <StatusBadge status={a.status} />
                     </div>
                     <p className="text-xs text-muted-foreground mt-0.5">
                       Code <span className="font-mono">{a.code}</span> · {(a.commission_rate * 100).toFixed(0)}% commission · KES {bal.lifetime.toLocaleString()} lifetime

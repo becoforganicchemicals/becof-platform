@@ -1,4 +1,6 @@
 import { useState } from "react";
+import StatusBadge from "@/components/shared/StatusBadge";
+import { statusTone, TONE_CLASSES } from "@/lib/status";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { logAdminActivity } from "@/lib/audit-logger";
@@ -37,22 +39,11 @@ const APP_STATUSES = ["pending", "reviewed", "shortlisted", "rejected", "hired"]
 type AppStatus = typeof APP_STATUSES[number];
 
 const STATUS_CONFIG: Record<AppStatus, { label: string; color: string; icon: React.ElementType }> = {
-  pending: { label: "Pending", color: "text-yellow-600 bg-yellow-50 border-yellow-200", icon: Clock },
-  reviewed: { label: "Reviewed", color: "text-blue-600 bg-blue-50 border-blue-200", icon: FileText },
-  shortlisted: { label: "Shortlisted", color: "text-purple-600 bg-purple-50 border-purple-200", icon: Star },
-  rejected: { label: "Rejected", color: "text-red-600 bg-red-50 border-red-200", icon: XCircle },
-  hired: { label: "Hired", color: "text-green-600 bg-green-50 border-green-200", icon: CheckCircle2 },
-};
-
-const StatusBadge = ({ status }: { status: string }) => {
-  const cfg = STATUS_CONFIG[status as AppStatus] ?? STATUS_CONFIG.pending;
-  const Icon = cfg.icon;
-  return (
-    <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium border ${cfg.color}`}>
-      <Icon className="h-3 w-3" />
-      {cfg.label}
-    </span>
-  );
+  pending: { label: "Pending", color: TONE_CLASSES[statusTone("pending")], icon: Clock },
+  reviewed: { label: "Reviewed", color: TONE_CLASSES[statusTone("reviewed")], icon: FileText },
+  shortlisted: { label: "Shortlisted", color: TONE_CLASSES[statusTone("shortlisted")], icon: Star },
+  rejected: { label: "Rejected", color: TONE_CLASSES[statusTone("rejected")], icon: XCircle },
+  hired: { label: "Hired", color: TONE_CLASSES[statusTone("hired")], icon: CheckCircle2 },
 };
 
 // ── Blank job form ────────────────────────────────────────────────────────────
@@ -215,9 +206,9 @@ const AdminCareers = () => {
     <div className="space-y-6">
 
       <div className="flex items-center justify-between">
-        <h2 className="text-xl font-bold flex items-center gap-2">
+        <h1 className="text-2xl font-bold flex items-center gap-2">
           <Briefcase className="h-5 w-5" /> Careers Management
-        </h2>
+        </h1>
       </div>
 
       {/* Summary stats */}
@@ -235,8 +226,8 @@ const AdminCareers = () => {
         </Card>
         <Card>
           <CardContent className="p-4 flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-yellow-50 flex items-center justify-center">
-              <Clock className="h-4 w-4 text-yellow-600" />
+            <div className="w-9 h-9 rounded-lg bg-warning/10 flex items-center justify-center">
+              <Clock className="h-4 w-4 text-warning" />
             </div>
             <div>
               <p className="text-2xl font-bold">{statusCounts.pending}</p>
@@ -246,8 +237,8 @@ const AdminCareers = () => {
         </Card>
         <Card>
           <CardContent className="p-4 flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-purple-50 flex items-center justify-center">
-              <Star className="h-4 w-4 text-purple-600" />
+            <div className="w-9 h-9 rounded-lg bg-accent/10 flex items-center justify-center">
+              <Star className="h-4 w-4 text-accent" />
             </div>
             <div>
               <p className="text-2xl font-bold">{statusCounts.shortlisted}</p>
@@ -257,8 +248,8 @@ const AdminCareers = () => {
         </Card>
         <Card>
           <CardContent className="p-4 flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-green-50 flex items-center justify-center">
-              <CheckCircle2 className="h-4 w-4 text-green-600" />
+            <div className="w-9 h-9 rounded-lg bg-success/10 flex items-center justify-center">
+              <CheckCircle2 className="h-4 w-4 text-success" />
             </div>
             <div>
               <p className="text-2xl font-bold">{statusCounts.hired}</p>
@@ -398,7 +389,7 @@ const AdminCareers = () => {
                         })}
                       </TableCell>
                       <TableCell>
-                        <StatusBadge status={app.status} />
+                        <StatusBadge status={app.status} icon={(STATUS_CONFIG[app.status as AppStatus] ?? STATUS_CONFIG.pending).icon} />
                       </TableCell>
                       <TableCell>
                         {app.cv_url ? (
@@ -508,7 +499,7 @@ const AdminCareers = () => {
                         <TableCell>
                           <button
                             onClick={() => toggleJobActive.mutate({ id: j.id, is_active: !j.is_active })}
-                            className={`flex items-center gap-1.5 text-xs font-medium transition-colors ${j.is_active ? "text-green-600" : "text-muted-foreground"
+                            className={`flex items-center gap-1.5 text-xs font-medium transition-colors ${j.is_active ? "text-success" : "text-muted-foreground"
                               }`}
                           >
                             {j.is_active
@@ -518,7 +509,7 @@ const AdminCareers = () => {
                           </button>
                         </TableCell>
                         <TableCell className="text-right">
-                          <Button
+                          <Button aria-label="Edit"
                             variant="ghost"
                             size="icon"
                             className="h-8 w-8"
@@ -669,7 +660,7 @@ const AdminCareers = () => {
                     )}
                   </div>
                 </div>
-                <StatusBadge status={detailApp.status} />
+                <StatusBadge status={detailApp.status} icon={(STATUS_CONFIG[detailApp.status as AppStatus] ?? STATUS_CONFIG.pending).icon} />
               </div>
 
               {/* Position */}

@@ -308,9 +308,9 @@ const AdminProducts = () => {
 
       {/* ── Low stock alert ── */}
       {lowStockProducts.length > 0 && (
-        <div className="flex items-center gap-3 bg-amber-50 border border-amber-200 rounded-xl px-4 py-3">
-          <AlertTriangle className="h-5 w-5 text-amber-500 shrink-0" />
-          <p className="text-sm font-medium text-amber-700">
+        <div className="flex items-center gap-3 bg-warning/10 border border-warning/20 rounded-xl px-4 py-3">
+          <AlertTriangle className="h-5 w-5 text-warning shrink-0" />
+          <p className="text-sm font-medium text-warning">
             {lowStockProducts.length} product{lowStockProducts.length > 1 ? "s are" : " is"} running low on stock:{" "}
             <span className="font-normal">{lowStockProducts.map(p => p.name).join(", ")}</span>
           </p>
@@ -320,28 +320,34 @@ const AdminProducts = () => {
       {/* ── Header ── */}
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <div>
-          <h2 className="text-xl font-bold flex items-center gap-2 text-foreground">
+          <h1 className="text-2xl font-bold flex items-center gap-2 text-foreground">
             <Package className="h-5 w-5 text-primary" />
             Products
-          </h2>
+          </h1>
           <p className="text-sm text-muted-foreground mt-0.5">
             {products.length} total · {featuredCount} featured · {products.filter(p => p.is_published).length} active
           </p>
         </div>
 
         <div className="flex items-center gap-2">
-          <Button variant="ghost" size="sm" onClick={() => refetch()} className="gap-1.5 text-muted-foreground">
+          <Button aria-label="Refresh products" variant="ghost" size="sm" onClick={() => refetch()} className="gap-1.5 text-muted-foreground">
             <RefreshCw className="h-4 w-4" />
           </Button>
           {/* view toggle */}
-          <div className="flex border border-border rounded-lg overflow-hidden">
+          <div className="flex border border-border rounded-md overflow-hidden">
             <button
+              type="button"
+              aria-label="List view"
+              aria-pressed={viewMode === "list"}
               onClick={() => setViewMode("list")}
               className={`px-3 py-1.5 transition-colors ${viewMode === "list" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted/20"}`}
             >
               <List className="h-4 w-4" />
             </button>
             <button
+              type="button"
+              aria-label="Grid view"
+              aria-pressed={viewMode === "grid"}
               onClick={() => setViewMode("grid")}
               className={`px-3 py-1.5 transition-colors ${viewMode === "grid" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted/20"}`}
             >
@@ -603,9 +609,9 @@ const AdminProducts = () => {
                         onCheckedChange={c => setForm(f => ({ ...f, is_published: c }))}
                       />
                     </div>
-                    <div className="flex items-center justify-between py-3 px-4 bg-amber-50 rounded-xl border border-amber-100">
+                    <div className="flex items-center justify-between py-3 px-4 bg-warning/10 rounded-xl border border-warning/20">
                       <div className="flex items-start gap-2">
-                        <Star className="h-4 w-4 text-amber-500 mt-0.5 shrink-0" />
+                        <Star className="h-4 w-4 text-warning mt-0.5 shrink-0" />
                         <div>
                           <p className="text-sm font-medium text-foreground">Featured on Homepage</p>
                           <p className="text-xs text-muted-foreground">Displays this product in the Featured Products section.</p>
@@ -637,9 +643,9 @@ const AdminProducts = () => {
 
       {/* ── No categories warning ── */}
       {noCategoriesExist && (
-        <div className="flex items-center gap-3 bg-amber-50 border border-amber-200 rounded-xl px-4 py-3">
-          <AlertTriangle className="h-5 w-5 text-amber-500 shrink-0" />
-          <p className="text-sm text-amber-700 font-medium">
+        <div className="flex items-center gap-3 bg-warning/10 border border-warning/20 rounded-xl px-4 py-3">
+          <AlertTriangle className="h-5 w-5 text-warning shrink-0" />
+          <p className="text-sm text-warning font-medium">
             No categories found. Create a category first before adding products.
           </p>
         </div>
@@ -650,8 +656,8 @@ const AdminProducts = () => {
         {[
           { label: "Total", value: products.length, color: "bg-muted/50 border-border text-foreground", filter: "all" as const },
           { label: "Active", value: products.filter(p => p.is_published).length, color: "bg-primary/10 border-primary/30 text-primary", filter: "active" as const },
-          { label: "Featured", value: featuredCount, color: "bg-amber-50 border-amber-200 text-amber-700", filter: "featured" as const },
-          { label: "Low Stock", value: lowStockProducts.length, color: "bg-red-50 border-red-200 text-red-700", filter: "low_stock" as const },
+          { label: "Featured", value: featuredCount, color: "bg-warning/10 border-warning/20 text-warning", filter: "featured" as const },
+          { label: "Low Stock", value: lowStockProducts.length, color: "bg-destructive/10 border-destructive/20 text-destructive", filter: "low_stock" as const },
         ].map(s => (
           <button
             key={s.label}
@@ -722,8 +728,8 @@ const AdminProducts = () => {
                     <p className="font-medium text-foreground text-sm truncate">{p.name}</p>
                     {subName && <p className="text-xs text-muted-foreground truncate">{subName}</p>}
                     {p.is_featured && (
-                      <span className="inline-flex items-center gap-0.5 text-xs text-amber-600 font-medium">
-                        <Star className="h-3 w-3 fill-amber-400 text-amber-400" /> Featured
+                      <span className="inline-flex items-center gap-0.5 text-xs text-warning font-medium">
+                        <Star className="h-3 w-3 fill-earth text-earth" /> Featured
                       </span>
                     )}
                   </div>
@@ -741,7 +747,7 @@ const AdminProducts = () => {
                 </p>
 
                 {/* Stock */}
-                <p className={`text-sm font-medium ${isLow ? "text-red-500" : "text-muted-foreground"}`}>
+                <p className={`text-sm font-medium ${isLow ? "text-destructive" : "text-muted-foreground"}`}>
                   {isLow && <AlertTriangle className="h-3 w-3 inline mr-0.5" />}
                   {p.stock_quantity} {p.unit || "L"}
                 </p>
@@ -753,30 +759,30 @@ const AdminProducts = () => {
                 />
 
                 {/* Featured toggle */}
-                <button
+                <button aria-label={p.is_featured ? "Remove from featured" : "Add to featured"}
                   onClick={() => toggleFeatured.mutate({ id: p.id, is_featured: !p.is_featured })}
                   className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all ${p.is_featured
-                      ? "bg-amber-100 text-amber-500 hover:bg-amber-200"
-                      : "text-muted-foreground/40 hover:bg-muted hover:text-amber-400"
+                      ? "bg-earth/10 text-earth hover:bg-earth/20"
+                      : "text-muted-foreground hover:bg-muted hover:text-earth"
                     }`}
                   title={p.is_featured ? "Remove from featured" : "Add to featured"}
                 >
-                  <Star className={`h-4 w-4 ${p.is_featured ? "fill-amber-400 text-amber-400" : ""}`} />
+                  <Star className={`h-4 w-4 ${p.is_featured ? "fill-earth text-earth" : ""}`} />
                 </button>
 
                 {/* Actions */}
                 <div className="flex items-center gap-1">
-                  <Button
+                  <Button aria-label="Edit"
                     size="sm" variant="ghost"
                     onClick={() => openEdit(p)}
                     className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground"
                   >
                     <Edit className="h-3.5 w-3.5" />
                   </Button>
-                  <Button
+                  <Button aria-label="Delete"
                     size="sm" variant="ghost"
                     onClick={() => { if (confirm(`Delete "${p.name}"?`)) deleteProduct.mutate(p.id); }}
-                    className="h-8 w-8 p-0 text-muted-foreground/40 hover:text-red-500 hover:bg-red-50"
+                    className="h-8 w-8 p-0 text-muted-foreground hover:text-destructive hover:bg-destructive/10"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </Button>
@@ -798,7 +804,7 @@ const AdminProducts = () => {
           {filtered.map(p => {
             const isLow = p.stock_quantity <= p.low_stock_threshold;
             return (
-              <div key={p.id} className="bg-card border border-border rounded-2xl overflow-hidden hover:shadow-md transition-all group">
+              <div key={p.id} className="bg-card border border-border rounded-2xl overflow-hidden hover:shadow-lg transition-all group">
                 {/* image */}
                 <div className="relative h-40 bg-muted">
                   {p.images?.[0]
@@ -807,7 +813,7 @@ const AdminProducts = () => {
                   }
                   {/* featured badge */}
                   {p.is_featured && (
-                    <span className="absolute top-2 left-2 bg-amber-400 text-amber-900 text-xs font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
+                    <span className="absolute top-2 left-2 bg-earth text-earth-foreground text-xs font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
                       <Star className="h-3 w-3" /> Featured
                     </span>
                   )}
@@ -815,7 +821,7 @@ const AdminProducts = () => {
                     <span className="absolute top-2 right-2 bg-foreground/70 text-background text-xs px-2 py-0.5 rounded-full">Draft</span>
                   )}
                   {isLow && (
-                    <span className="absolute bottom-2 right-2 bg-red-500 text-white text-xs px-2 py-0.5 rounded-full">Low Stock</span>
+                    <span className="absolute bottom-2 right-2 bg-destructive text-white text-xs px-2 py-0.5 rounded-full">Low Stock</span>
                   )}
                 </div>
 
@@ -840,21 +846,21 @@ const AdminProducts = () => {
                     {/* featured */}
                     <button
                       onClick={() => toggleFeatured.mutate({ id: p.id, is_featured: !p.is_featured })}
-                      className={`flex items-center gap-1 text-xs px-2 py-1 rounded-lg transition-colors ${p.is_featured ? "bg-amber-50 text-amber-600" : "bg-muted/30 text-muted-foreground"
+                      className={`flex items-center gap-1 text-xs px-2 py-1 rounded-lg transition-colors ${p.is_featured ? "bg-warning/10 text-warning" : "bg-muted/30 text-muted-foreground"
                         }`}
                     >
-                      <Star className={`h-3 w-3 ${p.is_featured ? "fill-amber-400" : ""}`} />
+                      <Star className={`h-3 w-3 ${p.is_featured ? "fill-earth" : ""}`} />
                       {p.is_featured ? "Featured" : "Feature"}
                     </button>
 
                     <div className="ml-auto flex gap-1">
-                      <Button size="sm" variant="ghost" onClick={() => openEdit(p)} className="h-7 w-7 p-0">
+                      <Button aria-label="Edit" size="sm" variant="ghost" onClick={() => openEdit(p)} className="h-7 w-7 p-0">
                         <Edit className="h-3.5 w-3.5 text-muted-foreground" />
                       </Button>
-                      <Button
+                      <Button aria-label="Delete"
                         size="sm" variant="ghost"
                         onClick={() => { if (confirm(`Delete "${p.name}"?`)) deleteProduct.mutate(p.id); }}
-                        className="h-7 w-7 p-0 text-muted-foreground/40 hover:text-red-500 hover:bg-red-50"
+                        className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive hover:bg-destructive/10"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </Button>

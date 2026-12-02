@@ -119,10 +119,10 @@ const AdminCategories = () => {
       {/* ── Header ── */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-xl font-bold flex items-center gap-2 text-foreground">
+          <h1 className="text-2xl font-bold flex items-center gap-2 text-foreground">
             <FolderTree className="h-5 w-5 text-primary" />
             Categories
-          </h2>
+          </h1>
           <p className="text-sm text-muted-foreground mt-0.5">
             {topLevel.length} categories · {subCount} subcategories
           </p>
@@ -268,7 +268,7 @@ const AdminCategories = () => {
           {topLevel.map(cat => {
             const subs = getSubs(cat.id);
             return (
-              <div key={cat.id} className="bg-card border border-border rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow">
+              <div key={cat.id} className="bg-card border border-border rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-shadow">
 
                 {/* ── Parent category row ── */}
                 <div className="flex items-center gap-4 px-5 py-4">
@@ -320,7 +320,7 @@ const AdminCategories = () => {
                     >
                       <Plus className="h-3.5 w-3.5" /> Sub
                     </Button>
-                    <Button
+                    <Button aria-label="Edit"
                       size="sm"
                       variant="ghost"
                       onClick={() => openEdit(cat)}
@@ -328,11 +328,11 @@ const AdminCategories = () => {
                     >
                       <Edit className="h-3.5 w-3.5" />
                     </Button>
-                    <Button
+                    <Button aria-label="Delete"
                       size="sm"
                       variant="ghost"
                       onClick={() => confirmDelete(cat.id, cat.name)}
-                      className="h-8 w-8 p-0 text-muted-foreground/50 hover:text-red-500 hover:bg-red-50"
+                      className="h-8 w-8 p-0 text-muted-foreground hover:text-destructive hover:bg-destructive/10"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </Button>
@@ -379,7 +379,7 @@ const AdminCategories = () => {
                         </button>
 
                         <div className="flex items-center gap-1 shrink-0">
-                          <Button
+                          <Button aria-label="Edit"
                             size="sm"
                             variant="ghost"
                             onClick={() => openEdit(sub)}
@@ -387,11 +387,11 @@ const AdminCategories = () => {
                           >
                             <Edit className="h-3.5 w-3.5" />
                           </Button>
-                          <Button
+                          <Button aria-label="Delete"
                             size="sm"
                             variant="ghost"
                             onClick={() => confirmDelete(sub.id, sub.name)}
-                            className="h-7 w-7 p-0 text-muted-foreground/50 hover:text-red-500 hover:bg-red-50"
+                            className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive hover:bg-destructive/10"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </Button>

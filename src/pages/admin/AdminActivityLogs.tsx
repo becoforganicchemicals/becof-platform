@@ -22,9 +22,9 @@ import { useToast } from "@/hooks/use-toast";
 
 // ── Action type → colour + icon ──────────────────────────────────────────────
 const ACTION_CONFIG: Record<string, { color: string; icon: React.ElementType }> = {
-  INSERT: { color: "text-green-600 bg-green-50 border-green-200", icon: Plus },
-  UPDATE: { color: "text-blue-600 bg-blue-50 border-blue-200", icon: Pencil },
-  DELETE: { color: "text-red-600 bg-red-50 border-red-200", icon: Trash2 },
+  INSERT: { color: "text-success bg-success/10 border-success/20", icon: Plus },
+  UPDATE: { color: "text-info bg-info/10 border-info/20", icon: Pencil },
+  DELETE: { color: "text-destructive bg-destructive/10 border-destructive/20", icon: Trash2 },
 };
 
 const getActionConfig = (action: string) => {
@@ -59,15 +59,15 @@ const JsonDiff = ({ before, after }: { before: any; after: any }) => {
         const aVal = JSON.stringify(after?.[key]);
         const changed = bVal !== aVal;
         return (
-          <div key={key} className={`flex gap-2 p-1 rounded ${changed ? "bg-yellow-50" : ""}`}>
+          <div key={key} className={`flex gap-2 p-1 rounded ${changed ? "bg-warning/10" : ""}`}>
             <span className="text-muted-foreground w-36 shrink-0 truncate">{key}</span>
             {changed ? (
               <div className="flex flex-col gap-0.5">
                 {before?.[key] !== undefined && (
-                  <span className="text-red-600 line-through">{bVal}</span>
+                  <span className="text-destructive line-through">{bVal}</span>
                 )}
                 {after?.[key] !== undefined && (
-                  <span className="text-green-600">{aVal}</span>
+                  <span className="text-success">{aVal}</span>
                 )}
               </div>
             ) : (
@@ -122,12 +122,12 @@ const AdminActivityLogs = () => {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-xl font-bold flex items-center gap-2">
+        <h1 className="text-2xl font-bold flex items-center gap-2">
           <Activity className="h-5 w-5" /> Audit Trail
           <span className="text-sm font-normal text-muted-foreground ml-1">
             ({logs.length} entries)
           </span>
-        </h2>
+        </h1>
         <Button
           variant="outline"
           size="sm"
@@ -143,9 +143,9 @@ const AdminActivityLogs = () => {
       {/* Stats */}
       <div className="grid grid-cols-3 gap-3">
         {[
-          { label: "Creates", count: inserts, icon: Plus, color: "text-green-600 bg-green-50" },
-          { label: "Updates", count: updates, icon: Pencil, color: "text-blue-600 bg-blue-50" },
-          { label: "Deletes", count: deletes, icon: Trash2, color: "text-red-600 bg-red-50" },
+          { label: "Creates", count: inserts, icon: Plus, color: "text-success bg-success/10" },
+          { label: "Updates", count: updates, icon: Pencil, color: "text-info bg-info/10" },
+          { label: "Deletes", count: deletes, icon: Trash2, color: "text-destructive bg-destructive/10" },
         ].map(({ label, count, icon: Icon, color }) => (
           <Card key={label}>
             <CardContent className="p-4 flex items-center gap-3">
@@ -264,7 +264,7 @@ const AdminActivityLogs = () => {
                   </TableCell>
                   <TableCell>
                     {(log.before_data || log.after_data) && (
-                      <Button
+                      <Button aria-label="View details"
                         variant="ghost"
                         size="icon"
                         className="h-7 w-7"
@@ -332,9 +332,9 @@ const AdminActivityLogs = () => {
                     />
                   </div>
                   <p className="text-xs text-muted-foreground mt-1.5">
-                    <span className="text-red-500 line-through mr-3">red = old value</span>
-                    <span className="text-green-600">green = new value</span>
-                    <span className="ml-3 text-yellow-600">highlighted = changed</span>
+                    <span className="text-destructive line-through mr-3">red = old value</span>
+                    <span className="text-success">green = new value</span>
+                    <span className="ml-3 text-warning">highlighted = changed</span>
                   </p>
                 </div>
               )}

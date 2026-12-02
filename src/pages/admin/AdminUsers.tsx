@@ -1,9 +1,9 @@
 import { useState } from "react";
+import StatusBadge from "@/components/shared/StatusBadge";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { logAdminActivity } from "@/lib/audit-logger";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -30,10 +30,10 @@ type AppRole = Database["public"]["Enums"]["app_role"];
 const ALL_ROLES: AppRole[] = ["farmer", "distributor", "admin", "super_admin"];
 
 const ROLE_CONFIG: Record<string, { label: string; icon: React.ElementType; color: string }> = {
-  farmer: { label: "Farmer", icon: Tractor, color: "text-green-600 bg-green-50 border-green-200" },
-  distributor: { label: "Distributor", icon: Truck, color: "text-blue-600 bg-blue-50 border-blue-200" },
-  admin: { label: "Admin", icon: Shield, color: "text-purple-600 bg-purple-50 border-purple-200" },
-  super_admin: { label: "Super Admin", icon: ShieldCheck, color: "text-red-600 bg-red-50 border-red-200" },
+  farmer: { label: "Farmer", icon: Tractor, color: "text-success bg-success/10 border-success/20" },
+  distributor: { label: "Distributor", icon: Truck, color: "text-info bg-info/10 border-info/20" },
+  admin: { label: "Admin", icon: Shield, color: "text-accent bg-accent/10 border-accent/20" },
+  super_admin: { label: "Super Admin", icon: ShieldCheck, color: "text-destructive bg-destructive/10 border-destructive/20" },
 };
 
 const RoleBadge = ({ role }: { role: string }) => {
@@ -126,10 +126,10 @@ const AdminUsers = () => {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-xl font-bold flex items-center gap-2">
+        <h1 className="text-2xl font-bold flex items-center gap-2">
           <Users className="h-5 w-5" /> Users & Roles
           <span className="text-sm font-normal text-muted-foreground ml-1">({users.length})</span>
-        </h2>
+        </h1>
       </div>
 
       {/* Stats row */}
@@ -255,9 +255,7 @@ const AdminUsers = () => {
                     </TableCell>
                     <TableCell><RoleBadge role={u.role} /></TableCell>
                     <TableCell>
-                      <Badge variant={suspended ? "destructive" : "default"} className="text-xs">
-                        {suspended ? "Suspended" : "Active"}
-                      </Badge>
+                      <StatusBadge status={suspended ? "suspended" : "active"} />
                     </TableCell>
                     <TableCell>
                       <Select
@@ -347,9 +345,7 @@ const AdminUsers = () => {
                 {detailUser.profile?.status && (
                   <div>
                     <p className="text-xs text-muted-foreground mb-0.5">Status</p>
-                    <Badge variant={detailUser.profile.status === "suspended" ? "destructive" : "default"}>
-                      {detailUser.profile.status}
-                    </Badge>
+                    <StatusBadge status={detailUser.profile.status} />
                   </div>
                 )}
                 {/* Farmer fields */}

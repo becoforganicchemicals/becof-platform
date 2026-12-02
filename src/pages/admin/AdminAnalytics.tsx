@@ -5,6 +5,7 @@ import {
   DollarSign, CheckCircle, Clock, Star, Inbox,
   ArrowUpRight, BarChart2, RefreshCw,
 } from "lucide-react";
+import StatusBadge from "@/components/shared/StatusBadge";
 import { countPaidDeliveredOrdersThisMonth } from "@/lib/orderMetrics";
 
 /* ─── helpers ─── */
@@ -18,21 +19,10 @@ const fmtCurrency = (n: number) =>
 
 const ROLES = [
   { key: "farmer", label: "Farmers", color: "bg-primary" },
-  { key: "distributor", label: "Distributors", color: "bg-blue-500" },
-  { key: "admin", label: "Admins", color: "bg-violet-500" },
-  { key: "super_admin", label: "Super Admins", color: "bg-amber-500" },
+  { key: "distributor", label: "Distributors", color: "bg-info" },
+  { key: "admin", label: "Admins", color: "bg-accent" },
+  { key: "super_admin", label: "Super Admins", color: "bg-warning" },
 ];
-
-const STATUS_COLORS: Record<string, string> = {
-  received: "bg-blue-100 text-blue-700",
-  processing: "bg-yellow-100 text-yellow-700",
-  confirmed: "bg-primary/10 text-primary",
-  dispatched: "bg-purple-100 text-purple-700",
-  out_for_delivery: "bg-orange-100 text-orange-700",
-  delivered: "bg-green-100 text-green-700",
-  cancelled: "bg-red-100 text-red-700",
-  refunded: "bg-muted text-muted-foreground",
-};
 
 /* ─── mini bar chart from daily data ─── */
 const SparkBars = ({ values, color = "bg-primary" }: { values: number[]; color?: string }) => {
@@ -57,7 +47,7 @@ const RingChart = ({ value, total, color }: { value: number; total: number; colo
   const dash = (pct / 100) * circ;
   return (
     <svg width="72" height="72" viewBox="0 0 72 72" className="-rotate-90">
-      <circle cx="36" cy="36" r={r} fill="none" stroke="#f1f5f9" strokeWidth="8" />
+      <circle cx="36" cy="36" r={r} fill="none" stroke="hsl(var(--muted))" strokeWidth="8" />
       <circle
         cx="36" cy="36" r={r} fill="none"
         stroke={color} strokeWidth="8"
@@ -188,9 +178,9 @@ const AdminAnalytics = () => {
       {/* ── Header ── */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
+          <h1 className="text-2xl font-bold text-foreground flex items-center gap-2">
             <BarChart2 className="h-5 w-5 text-primary" /> Dashboard Analytics
-          </h2>
+          </h1>
           <p className="text-sm text-muted-foreground mt-0.5">
             {new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
           </p>
@@ -207,31 +197,31 @@ const AdminAnalytics = () => {
       {(lowStock.length > 0 || unreadMessages > 0 || pendingApps > 0) && (
         <div className="grid sm:grid-cols-3 gap-3">
           {lowStock.length > 0 && (
-            <div className="flex items-start gap-3 bg-red-50 border border-red-200 rounded-xl px-4 py-3">
-              <AlertTriangle className="h-4 w-4 text-red-500 mt-0.5 shrink-0" />
+            <div className="flex items-start gap-3 bg-destructive/10 border border-destructive/20 rounded-xl px-4 py-3">
+              <AlertTriangle className="h-4 w-4 text-destructive mt-0.5 shrink-0" />
               <div>
-                <p className="text-sm font-semibold text-red-700">{lowStock.length} Low Stock</p>
-                <p className="text-xs text-red-500 mt-0.5 leading-relaxed">
+                <p className="text-sm font-semibold text-destructive">{lowStock.length} Low Stock</p>
+                <p className="text-xs text-destructive mt-0.5 leading-relaxed">
                   {lowStock.slice(0, 2).map(p => p.name).join(", ")}{lowStock.length > 2 ? ` +${lowStock.length - 2} more` : ""}
                 </p>
               </div>
             </div>
           )}
           {unreadMessages > 0 && (
-            <div className="flex items-start gap-3 bg-blue-50 border border-blue-200 rounded-xl px-4 py-3">
-              <Inbox className="h-4 w-4 text-blue-500 mt-0.5 shrink-0" />
+            <div className="flex items-start gap-3 bg-info/10 border border-info/20 rounded-xl px-4 py-3">
+              <Inbox className="h-4 w-4 text-info mt-0.5 shrink-0" />
               <div>
-                <p className="text-sm font-semibold text-blue-700">{unreadMessages} Unread Message{unreadMessages > 1 ? "s" : ""}</p>
-                <p className="text-xs text-blue-400 mt-0.5">Check the inbox to respond.</p>
+                <p className="text-sm font-semibold text-info">{unreadMessages} Unread Message{unreadMessages > 1 ? "s" : ""}</p>
+                <p className="text-xs text-info mt-0.5">Check the inbox to respond.</p>
               </div>
             </div>
           )}
           {pendingApps > 0 && (
-            <div className="flex items-start gap-3 bg-amber-50 border border-amber-200 rounded-xl px-4 py-3">
-              <Users className="h-4 w-4 text-amber-500 mt-0.5 shrink-0" />
+            <div className="flex items-start gap-3 bg-warning/10 border border-warning/20 rounded-xl px-4 py-3">
+              <Users className="h-4 w-4 text-warning mt-0.5 shrink-0" />
               <div>
-                <p className="text-sm font-semibold text-amber-700">{pendingApps} Pending Application{pendingApps > 1 ? "s" : ""}</p>
-                <p className="text-xs text-amber-400 mt-0.5">Distributor applications await review.</p>
+                <p className="text-sm font-semibold text-warning">{pendingApps} Pending Application{pendingApps > 1 ? "s" : ""}</p>
+                <p className="text-xs text-warning mt-0.5">Distributor applications await review.</p>
               </div>
             </div>
           )}
@@ -248,7 +238,7 @@ const AdminAnalytics = () => {
             icon: DollarSign,
             spark: last7Revenue,
             sparkColor: "bg-primary",
-            accent: "from-primary to-secondary",
+            accent: "bg-primary",
             textAccent: "text-primary",
           },
           {
@@ -257,9 +247,9 @@ const AdminAnalytics = () => {
             sub: `${pendingOrders} pending · ${deliveredOrders} delivered`,
             icon: ShoppingCart,
             spark: last7Orders,
-            sparkColor: "bg-blue-400",
-            accent: "from-blue-600 to-cyan-500",
-            textAccent: "text-blue-600",
+            sparkColor: "bg-info/30",
+            accent: "bg-info",
+            textAccent: "text-info",
           },
           {
             label: "Paid & Delivered",
@@ -267,7 +257,7 @@ const AdminAnalytics = () => {
             sub: `Completed in ${currentMonthLabel}`,
             icon: CheckCircle,
             spark: null,
-            accent: "from-primary to-secondary",
+            accent: "bg-primary",
             textAccent: "text-primary",
           },
           {
@@ -276,8 +266,8 @@ const AdminAnalytics = () => {
             sub: `${publishedProds} live · ${featuredProds} featured`,
             icon: Package,
             spark: null,
-            accent: "from-violet-600 to-purple-500",
-            textAccent: "text-violet-600",
+            accent: "bg-secondary",
+            textAccent: "text-secondary",
           },
           {
             label: "Users",
@@ -285,13 +275,13 @@ const AdminAnalytics = () => {
             sub: `${applications.filter(a => a.status === "approved").length} approved distributors`,
             icon: Users,
             spark: null,
-            accent: "from-amber-500 to-orange-400",
-            textAccent: "text-amber-600",
+            accent: "bg-earth",
+            textAccent: "text-earth",
           },
         ].map(card => (
-          <div key={card.label} className="bg-card border border-border rounded-2xl p-5 shadow-sm hover:shadow-md transition-shadow">
+          <div key={card.label} className="bg-card border border-border rounded-2xl p-5 shadow-sm hover:shadow-lg transition-shadow">
             <div className="flex items-start justify-between mb-3">
-              <div className={`w-9 h-9 rounded-xl bg-gradient-to-br ${card.accent} flex items-center justify-center shadow-sm`}>
+              <div className={`w-9 h-9 rounded-xl ${card.accent} flex items-center justify-center`}>
                 <card.icon className="h-4 w-4 text-white" />
               </div>
               <ArrowUpRight className={`h-4 w-4 ${card.textAccent} opacity-60`} />
@@ -302,7 +292,7 @@ const AdminAnalytics = () => {
             {card.spark && (
               <div className="mt-3">
                 <SparkBars values={card.spark} color={card.sparkColor} />
-                <p className="text-xs text-muted-foreground/40 mt-1">Last 7 days</p>
+                <p className="text-xs text-muted-foreground mt-1">Last 7 days</p>
               </div>
             )}
           </div>
@@ -345,14 +335,14 @@ const AdminAnalytics = () => {
         {/* Custom orders */}
         <div className="bg-card border border-border rounded-2xl p-5 shadow-sm">
           <p className="text-sm font-semibold text-muted-foreground mb-4 flex items-center gap-2">
-            <Package className="h-4 w-4 text-violet-600" /> Custom Orders
+            <Package className="h-4 w-4 text-accent" /> Custom Orders
           </p>
           <div className="space-y-3">
             {[
               { label: "Total", value: customOrders.length, color: "text-foreground" },
-              { label: "Pending", value: customOrders.filter(o => o.status === "pending").length, color: "text-yellow-600" },
-              { label: "Reviewing", value: customOrders.filter(o => o.status === "reviewing").length, color: "text-blue-600" },
-              { label: "Ready", value: customOrders.filter(o => o.status === "ready").length, color: "text-teal-600" },
+              { label: "Pending", value: customOrders.filter(o => o.status === "pending").length, color: "text-warning" },
+              { label: "Reviewing", value: customOrders.filter(o => o.status === "reviewing").length, color: "text-info" },
+              { label: "Ready", value: customOrders.filter(o => o.status === "ready").length, color: "text-info" },
               { label: "Deposit Paid", value: customOrders.filter(o => o.status === "deposit_paid").length, color: "text-primary" },
               { label: "Fulfilled", value: customOrders.filter(o => o.status === "fulfilled").length, color: "text-primary" },
             ].map(row => (
@@ -367,16 +357,16 @@ const AdminAnalytics = () => {
         {/* Inbox + Partner Applications */}
         <div className="bg-card border border-border rounded-2xl p-5 shadow-sm">
           <p className="text-sm font-semibold text-muted-foreground mb-4 flex items-center gap-2">
-            <Inbox className="h-4 w-4 text-blue-600" /> Inbox & Partners
+            <Inbox className="h-4 w-4 text-info" /> Inbox & Partners
           </p>
           <div className="space-y-3">
             {[
               { label: "Total Messages", value: messages.length, color: "text-foreground" },
-              { label: "Unread", value: unreadMessages, color: "text-blue-600" },
+              { label: "Unread", value: unreadMessages, color: "text-info" },
               { label: "Total Applicants", value: applications.length, color: "text-foreground" },
-              { label: "Pending Review", value: pendingApps, color: "text-amber-600" },
+              { label: "Pending Review", value: pendingApps, color: "text-warning" },
               { label: "Approved", value: applications.filter(a => a.status === "approved").length, color: "text-primary" },
-              { label: "Rejected", value: applications.filter(a => a.status === "rejected").length, color: "text-red-500" },
+              { label: "Rejected", value: applications.filter(a => a.status === "rejected").length, color: "text-destructive" },
             ].map(row => (
               <div key={row.label} className="flex justify-between items-center text-sm">
                 <span className="text-muted-foreground">{row.label}</span>
@@ -411,9 +401,7 @@ const AdminAnalytics = () => {
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
                         <span className="font-mono text-xs text-muted-foreground">#{o.id.slice(0, 8).toUpperCase()}</span>
-                        <span className={`text-xs px-1.5 py-0.5 rounded-full font-medium ${STATUS_COLORS[o.status] || "bg-muted text-muted-foreground"}`}>
-                          {o.status?.replace(/_/g, " ")}
-                        </span>
+                        <StatusBadge status={o.status} />
                       </div>
                       <p className="text-sm text-muted-foreground mt-0.5 truncate">
                         {addr?.full_name || "Customer"}
@@ -433,7 +421,7 @@ const AdminAnalytics = () => {
         {/* User distribution */}
         <div className="lg:col-span-2 bg-card border border-border rounded-2xl p-5 shadow-sm">
           <p className="text-sm font-semibold text-muted-foreground mb-5 flex items-center gap-2">
-            <Users className="h-4 w-4 text-violet-600" /> User Roles
+            <Users className="h-4 w-4 text-accent" /> User Roles
           </p>
 
           <div className="space-y-4">
@@ -463,7 +451,7 @@ const AdminAnalytics = () => {
               <RingChart
                 value={users.filter(u => u.role === "farmer" || u.role === "distributor").length}
                 total={totalUsers}
-                color="#10b981"
+                color="hsl(var(--primary))"
               />
               <div className="absolute inset-0 flex items-center justify-center">
                 <span className="text-sm font-bold text-muted-foreground">{totalUsers}</span>
@@ -483,7 +471,7 @@ const AdminAnalytics = () => {
             <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-3">Product Health</p>
             <div className="flex items-center gap-3">
               <div className="relative">
-                <RingChart value={publishedProds} total={totalProducts} color="#8b5cf6" />
+                <RingChart value={publishedProds} total={totalProducts} color="hsl(var(--secondary))" />
                 <div className="absolute inset-0 flex items-center justify-center">
                   <span className="text-xs font-bold text-muted-foreground">
                     {totalProducts > 0 ? Math.round((publishedProds / totalProducts) * 100) : 0}%
@@ -492,8 +480,8 @@ const AdminAnalytics = () => {
               </div>
               <div className="space-y-1 text-xs text-muted-foreground">
                 <p><span className="font-semibold text-muted-foreground">{publishedProds}</span> published</p>
-                <p><span className="font-semibold text-amber-600">{featuredProds}</span> featured</p>
-                <p><span className="font-semibold text-red-500">{lowStock.length}</span> low stock</p>
+                <p><span className="font-semibold text-warning">{featuredProds}</span> featured</p>
+                <p><span className="font-semibold text-destructive">{lowStock.length}</span> low stock</p>
               </div>
             </div>
           </div>

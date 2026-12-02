@@ -47,7 +47,7 @@ const AUTOSAVE_MS = 30_000;
 const TB = ({
     onClick, active, title, children
 }: { onClick: () => void; active?: boolean; title: string; children: React.ReactNode }) => (
-    <button
+    <button aria-label={title}
         type="button"
         onClick={onClick}
         title={title}
@@ -343,13 +343,13 @@ const AdminLearn = () => {
                                 {article.published ? "Published" : "Draft"}
                             </Badge>
                             <div className="flex items-center gap-1">
-                                <Button size="sm" variant="ghost" onClick={() => togglePublish(article)} title={article.published ? "Unpublish" : "Publish"} className="h-8 w-8 p-0">
+                                <Button aria-label={article.published ? "Unpublish" : "Publish"} size="sm" variant="ghost" onClick={() => togglePublish(article)} title={article.published ? "Unpublish" : "Publish"} className="h-8 w-8 p-0">
                                     {article.published ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                                 </Button>
-                                <Button size="sm" variant="ghost" onClick={() => editArticle(article)} title="Edit" className="h-8 w-8 p-0">
+                                <Button aria-label="Edit" size="sm" variant="ghost" onClick={() => editArticle(article)} title="Edit" className="h-8 w-8 p-0">
                                     <Pencil className="h-4 w-4" />
                                 </Button>
-                                <Button size="sm" variant="ghost" onClick={() => deleteArticle(article.id)} title="Delete" className="h-8 w-8 p-0 text-red-500 hover:text-red-600 hover:bg-red-50">
+                                <Button aria-label="Delete" size="sm" variant="ghost" onClick={() => deleteArticle(article.id)} title="Delete" className="h-8 w-8 p-0 text-destructive hover:text-destructive hover:bg-destructive/10">
                                     <Trash2 className="h-4 w-4" />
                                 </Button>
                             </div>
@@ -406,7 +406,7 @@ const AdminLearn = () => {
                                     <Input
                                         placeholder="Article title…"
                                         value={form.title}
-                                        className="text-lg font-semibold border-0 bg-transparent shadow-none px-0 h-auto focus-visible:ring-0 placeholder:text-muted-foreground/40"
+                                        className="text-lg font-semibold border-0 bg-transparent shadow-none px-0 h-auto focus-visible:ring-0 placeholder:text-muted-foreground"
                                         onChange={e => setForm(prev => ({ ...prev, title: e.target.value, slug: slugify(e.target.value) }))}
                                     />
                                     <div className="grid grid-cols-2 gap-3">
@@ -432,7 +432,7 @@ const AdminLearn = () => {
                                                     onClick={() => setForm(prev => ({ ...prev, published: !prev.published }))}
                                                     className={`w-10 h-5 rounded-full transition-colors relative ${form.published ? "bg-primary" : "bg-muted-foreground/30"}`}
                                                 >
-                                                    <div className={`absolute top-0.5 w-4 h-4 rounded-full bg-card shadow transition-transform ${form.published ? "translate-x-5" : "translate-x-0.5"}`} />
+                                                    <div className={`absolute top-0.5 w-4 h-4 rounded-full bg-card shadow-sm transition-transform ${form.published ? "translate-x-5" : "translate-x-0.5"}`} />
                                                 </div>
                                                 {form.published ? "Published" : "Draft"}
                                             </label>
@@ -524,17 +524,17 @@ const AdminLearn = () => {
                         {activeTab === "preview" && (
                             <div className="px-8 py-8">
                                 {/* SERP preview */}
-                                <div className="mb-6 p-4 border border-border rounded-lg bg-card">
+                                <div className="mb-6 p-4 border border-border rounded-2xl bg-card">
                                     <p className="text-xs text-muted-foreground uppercase tracking-wide mb-2 font-medium">SERP Preview</p>
                                     <a
                                         href={`https://www.becoforganicchemicals.com/learn/${form.slug || "article-slug"}`}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="block text-blue-700 text-lg font-medium leading-tight hover:underline"
+                                        className="block text-info text-lg font-medium leading-tight hover:underline"
                                     >
                                         {form.meta_title || form.title || "Article Title"}
                                     </a>
-                                    <p className="text-green-700 text-xs mt-0.5">https://www.becoforganicchemicals.com/learn/{form.slug || "article-slug"}</p>
+                                    <p className="text-success text-xs mt-0.5">https://www.becoforganicchemicals.com/learn/{form.slug || "article-slug"}</p>
                                     <p className="text-muted-foreground text-sm mt-1 line-clamp-2">
                                         {form.meta_description || form.excerpt || "No description set."}
                                     </p>
@@ -543,10 +543,10 @@ const AdminLearn = () => {
                                 {/* rendered article */}
                                 <div className="max-w-2xl">
                                     <h1 className="text-3xl font-bold text-foreground mb-3">{form.title || "Untitled Article"}</h1>
-                                    {form.excerpt && <p className="text-muted-foreground text-lg mb-6 border-l-4 border-emerald-400 pl-4">{form.excerpt}</p>}
+                                    {form.excerpt && <p className="text-muted-foreground text-lg mb-6 border-l-4 border-success pl-4">{form.excerpt}</p>}
                                     <div
                                         className="prose prose-slate max-w-none prose-headings:font-bold prose-a:text-primary prose-img:rounded-lg"
-                                        dangerouslySetInnerHTML={{ __html: sanitizeHtml(form.content || "<p class='text-muted-foreground/40 italic'>Nothing written yet…</p>") }}
+                                        dangerouslySetInnerHTML={{ __html: sanitizeHtml(form.content || "<p class='text-muted-foreground italic'>Nothing written yet…</p>") }}
                                     />
                                 </div>
                             </div>
@@ -569,7 +569,7 @@ const AdminLearn = () => {
                                             />
                                             <div className="flex justify-between mt-1">
                                                 <span className="text-xs text-muted-foreground">Leave blank to use article title</span>
-                                                <span className={`text-xs ${form.meta_title.length > 60 ? "text-red-500" : "text-muted-foreground"}`}>
+                                                <span className={`text-xs ${form.meta_title.length > 60 ? "text-destructive" : "text-muted-foreground"}`}>
                                                     {form.meta_title.length}/60
                                                 </span>
                                             </div>
@@ -586,7 +586,7 @@ const AdminLearn = () => {
                                             />
                                             <div className="flex justify-between mt-1">
                                                 <span className="text-xs text-muted-foreground">Shown in search results</span>
-                                                <span className={`text-xs ${form.meta_description.length > 160 ? "text-red-500" : "text-muted-foreground"}`}>
+                                                <span className={`text-xs ${form.meta_description.length > 160 ? "text-destructive" : "text-muted-foreground"}`}>
                                                     {form.meta_description.length}/160
                                                 </span>
                                             </div>
@@ -618,17 +618,17 @@ const AdminLearn = () => {
                                 </div>
 
                                 {/* SERP live preview */}
-                                <div className="p-4 border border-border rounded-lg bg-card">
+                                <div className="p-4 border border-border rounded-2xl bg-card">
                                     <p className="text-xs text-muted-foreground uppercase tracking-wide mb-3 font-medium">Live SERP Preview</p>
                                     <a
                                         href={`https://www.becoforganicchemicals.com/learn/${form.slug || "article-slug"}`}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="block text-blue-700 text-base font-medium hover:underline"
+                                        className="block text-info text-base font-medium hover:underline"
                                     >
                                         {form.meta_title || form.title || "Article Title"}
                                     </a>
-                                    <p className="text-green-700 text-xs mt-0.5">https://www.becoforganicchemicals.com/learn/{form.slug || "article-slug"}</p>
+                                    <p className="text-success text-xs mt-0.5">https://www.becoforganicchemicals.com/learn/{form.slug || "article-slug"}</p>
                                     <p className="text-muted-foreground text-sm mt-1">
                                         {form.meta_description || form.excerpt || "No description set."}
                                     </p>

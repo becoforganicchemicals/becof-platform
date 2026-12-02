@@ -202,7 +202,7 @@ const AdminDashboard = () => {
             <div className="p-4 flex items-center gap-3 border-b border-border">
               <Shield className="h-6 w-6 text-primary shrink-0" />
               <div className="overflow-hidden">
-                <h1 className="font-heading font-bold text-sm truncate">Becof Admin</h1>
+                <p className="font-heading font-bold text-sm truncate">Becof Admin</p>
                 <p className="text-xs text-muted-foreground capitalize truncate">
                   {role?.replace(/_/g, " ")}
                 </p>

@@ -185,9 +185,9 @@ const AdminPermissions = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-xl font-bold flex items-center gap-2">
+        <h1 className="text-2xl font-bold flex items-center gap-2">
           <ShieldCheck className="h-5 w-5" /> Admin Permission Management
-        </h2>
+        </h1>
         <p className="text-sm text-muted-foreground mt-1">
           Control which admin modules each admin can access. Super admins always
           have full access.
@@ -246,7 +246,7 @@ const AdminPermissions = () => {
                             {u.profile?.full_name || "Unknown"}
                           </p>
                           <div className="flex items-center gap-1 mt-0.5">
-                            <Shield className="h-3 w-3 text-purple-600" />
+                            <Shield className="h-3 w-3 text-accent" />
                             <span className="text-xs text-muted-foreground">
                               Admin
                             </span>
@@ -333,7 +333,7 @@ const AdminPermissions = () => {
                           {perms.map((perm) => (
                             <div
                               key={perm.id}
-                              className={`flex items-center justify-between p-3 rounded-lg border transition-colors ${
+                              className={`flex items-center justify-between p-3 rounded-2xl border transition-colors ${
                                 isPermGranted(perm.id)
                                   ? "bg-primary/5 border-primary/20"
                                   : "bg-card border-border"

@@ -115,9 +115,9 @@ const AdminLoyalty = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-xl font-bold flex items-center gap-2 text-foreground">
+        <h1 className="text-2xl font-bold flex items-center gap-2 text-foreground">
           <Gift className="h-5 w-5 text-primary" /> Loyalty & Referrals
-        </h2>
+        </h1>
         <p className="text-sm text-muted-foreground mt-0.5">
           100 KES = 1 point earned on delivery · 1 point = KES {KES_PER_POINT_REDEEMED} redeemed · 500 pts per referral
         </p>
