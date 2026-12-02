@@ -1,4 +1,6 @@
 import { useState } from "react";
+import StatusBadge from "@/components/shared/StatusBadge";
+import type { StatusTone } from "@/lib/status";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -21,10 +23,10 @@ import {
 import { useToast } from "@/hooks/use-toast";
 
 // ── Action type → colour + icon ──────────────────────────────────────────────
-const ACTION_CONFIG: Record<string, { color: string; icon: React.ElementType }> = {
-  INSERT: { color: "text-success bg-success/10 border-success/20", icon: Plus },
-  UPDATE: { color: "text-info bg-info/10 border-info/20", icon: Pencil },
-  DELETE: { color: "text-destructive bg-destructive/10 border-destructive/20", icon: Trash2 },
+const ACTION_CONFIG: Record<string, { tone: StatusTone; icon: React.ElementType }> = {
+  INSERT: { tone: "success", icon: Plus },
+  UPDATE: { tone: "info", icon: Pencil },
+  DELETE: { tone: "destructive", icon: Trash2 },
 };
 
 const getActionConfig = (action: string) => {
@@ -36,13 +38,7 @@ const getActionConfig = (action: string) => {
 
 const ActionBadge = ({ action }: { action: string }) => {
   const cfg = getActionConfig(action);
-  const Icon = cfg.icon;
-  return (
-    <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium border ${cfg.color}`}>
-      <Icon className="h-3 w-3" />
-      {action}
-    </span>
-  );
+  return <StatusBadge tone={cfg.tone} icon={cfg.icon}>{action}</StatusBadge>;
 };
 
 // ── Pretty-print JSON diff ───────────────────────────────────────────────────
