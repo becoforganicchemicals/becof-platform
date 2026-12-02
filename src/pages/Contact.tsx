@@ -9,6 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import SEO from "@/components/SEO";
 import PageHeader from "@/components/shared/PageHeader";
 import { trackMetaEvent } from "@/lib/metaPixel";
+import { isValidEmail, trimmedLength } from "@/lib/validation";
 
 const contactDetails = [
   { icon: Phone, label: "Call Us", value: "+254 735 283 397", sub: "Mon–Fri, 8AM–6PM EAT" },
@@ -42,25 +43,45 @@ const Contact = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.name || !form.email || !form.message) {
+    if (!form.name.trim() || !form.email.trim() || !form.message.trim()) {
       setError("Please fill in your name, email, and message."); return;
+    }
+    // Same limits as the contact_messages insert policy (see lib/validation.ts).
+    if (trimmedLength(form.name) < 2) {
+      setError("Please enter your full name."); return;
+    }
+    if (!isValidEmail(form.email)) {
+      setError("Please enter a valid email address, like jane@example.com."); return;
+    }
+    if (trimmedLength(form.message) < 2) {
+      setError("Please tell us a little more in your message."); return;
     }
     setError("");
     setSubmitting(true);
 
-    // Save to Supabase contact_messages table
-    await supabase.from("contact_messages").insert({
-      name: form.name,
-      email: form.email,
-      phone: form.phone || null,
+    const clean = {
+      name: form.name.trim(),
+      email: form.email.trim(),
+      phone: form.phone.trim() || null,
       topic: form.topic || null,
-      message: form.message,
-    });
+      message: form.message.trim(),
+    };
 
-    // Send email notification via edge function
-    await supabase.functions.invoke("send-contact-email", {
-      body: { ...form, to: "info@becoforganic.com" },
-    });
+    // Save first. If the database refuses the message, say so — never show
+    // "sent" for a message that never reached the admin inbox.
+    const { error: saveError } = await supabase.from("contact_messages").insert(clean);
+    if (saveError) {
+      console.error("Contact message not saved:", saveError);
+      setError("Sorry, your message could not be sent. Please try again, or email us at info@becoforganic.com.");
+      setSubmitting(false);
+      return;
+    }
+
+    // The message is saved; the notification email is a bonus, so a failure
+    // here must not undo the visitor's success.
+    supabase.functions.invoke("send-contact-email", {
+      body: { ...clean, to: "info@becoforganic.com" },
+    }).catch(err => console.warn("Contact email notification failed:", err));
 
     trackMetaEvent("Lead", { content_name: "Contact form", content_category: form.topic || undefined });
     setSubmitting(false);

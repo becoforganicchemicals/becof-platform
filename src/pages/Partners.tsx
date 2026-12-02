@@ -11,6 +11,7 @@ import PageHeader from "@/components/shared/PageHeader";
 import { trackMetaEvent } from "@/lib/metaPixel";
 import { fetchPartnerProfiles } from "@/lib/publicData";
 import { getPrerendered } from "@/lib/prerenderData";
+import { isValidEmail, trimmedLength } from "@/lib/validation";
 import {
   CheckCircle, TrendingUp, Globe, Award,
   MapPin, Phone, Mail, ExternalLink, Building2,
@@ -58,6 +59,9 @@ interface PartnerProfile {
   county?: string; town?: string; partner_type?: string; products?: string[];
   featured?: boolean; facebook_url?: string; instagram_url?: string; twitter_url?: string;
 }
+
+/** The form asks for at least this much; the database itself only requires 10. */
+const MIN_MOTIVATION = 50;
 
 /* ══════════════════════════════════════════════════════════════════ */
 const Partners = () => {
@@ -108,17 +112,37 @@ const Partners = () => {
     if (!form.full_name || !form.email || !form.phone || !form.applicant_type || !form.county || !form.motivation || !certFile) {
       toast.error("Please fill all required fields and upload your business registration certificate"); return;
     }
+    // Same limits as the distributor_applications insert policy (see lib/validation.ts),
+    // checked here so the applicant is told exactly what to fix.
+    if (trimmedLength(form.full_name) < 2) {
+      toast.error("Please enter your full name."); return;
+    }
+    if (!isValidEmail(form.email)) {
+      toast.error("Please enter a valid email address, like john@example.com."); return;
+    }
+    const phoneLength = trimmedLength(form.phone);
+    if (phoneLength < 7 || phoneLength > 40) {
+      toast.error("Please enter a valid phone number, like +254 712 345 678."); return;
+    }
+    if (trimmedLength(form.motivation) < MIN_MOTIVATION) {
+      toast.error(`Please tell us more about why you want to partner with Becof (at least ${MIN_MOTIVATION} characters).`); return;
+    }
     setSubmitting(true);
 
-    let business_reg_cert_url: string | null = null;
-    if (certFile) {
-      business_reg_cert_url = await uploadCert(certFile);
+    const business_reg_cert_url = await uploadCert(certFile);
+    if (!business_reg_cert_url) {
+      toast.error("Your certificate could not be uploaded. Please check the file and try again.");
+      setSubmitting(false); return;
     }
 
     const applicationId = crypto.randomUUID();
     const payload = {
       id: applicationId,
       ...form,
+      full_name: form.full_name.trim(),
+      email: form.email.trim(),
+      phone: form.phone.trim(),
+      motivation: form.motivation.trim(),
       years_in_business: form.years_in_business ? Number(form.years_in_business) : null,
       products_interest: selectedProducts,
       business_reg_cert_url,
@@ -130,7 +154,8 @@ const Partners = () => {
       .insert(payload);
 
     if (error) {
-      toast.error("Submission failed. Please try again.");
+      console.error("Distributor application not saved:", error);
+      toast.error("Submission failed. Please check your details and try again, or email us at info@becoforganic.com.");
       setSubmitting(false); return;
     }
 
@@ -353,7 +378,9 @@ const Partners = () => {
                   <Textarea name="motivation" value={form.motivation} onChange={handleChange} required rows={4}
                     placeholder="Tell us about your business, your customer base, and why you'd like to distribute Becof's organic products…"
                     className="resize-none" />
-                  <p className="text-xs text-muted-foreground mt-2">Minimum 50 characters. Strong applications are detailed and specific.</p>
+                  <p className={`text-xs mt-2 ${trimmedLength(form.motivation) >= MIN_MOTIVATION ? "text-success" : "text-muted-foreground"}`} aria-live="polite">
+                    {trimmedLength(form.motivation)} / {MIN_MOTIVATION} characters minimum. Strong applications are detailed and specific.
+                  </p>
 
                   <Button type="submit" disabled={submitting}
                     className="w-full mt-6 h-12 text-base gap-2">
