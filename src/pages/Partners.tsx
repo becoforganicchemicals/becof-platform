@@ -160,10 +160,10 @@ const Partners = () => {
         description="Join our growing network of distributors and contribute to Africa's agricultural transformation. We're looking for committed partners across Kenya's 47 counties."
       />
 
-      <section className="py-16">
+      <section className="py-12 md:py-16">
         <div className="container">
           {/* benefits */}
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-6">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
             {benefits.map((b, i) => (
               <motion.div key={b.title}
                 initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }}
@@ -180,7 +180,7 @@ const Partners = () => {
 
           {/* who qualifies */}
           <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
-            className="bg-card rounded-2xl border border-border p-8 shadow-sm mb-6">
+            className="bg-card rounded-2xl border border-border p-8 shadow-sm">
             <h2 className="text-xl font-bold text-foreground mb-4">Who Can Apply?</h2>
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
               {APPLICANT_TYPES.map(t => (
@@ -198,7 +198,7 @@ const Partners = () => {
       </section>
 
       {/* ── Application Form ── */}
-      <section className="py-16 bg-background">
+      <section className="pb-12 md:pb-16">
         <div className="container">
           <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
             <div className="text-center mb-10">
@@ -374,7 +374,7 @@ const Partners = () => {
 
       {/* ── Approved Partner Profiles ── */}
       {partners.length > 0 && (
-        <section className="py-16 bg-muted/30">
+        <section className="pb-12 md:pb-16">
           <div className="container">
             <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
               className="text-center mb-10">

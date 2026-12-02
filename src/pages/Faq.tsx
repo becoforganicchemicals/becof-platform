@@ -89,7 +89,7 @@ const Faq = () => {
           )}
       </PageHeader>
 
-      <section className="py-12">
+      <section className="py-12 md:py-16">
         <div className="container space-y-12">
           <div className="grid lg:grid-cols-[15rem_minmax(0,1fr)] gap-10">
             {/* Desktop: categories as a sticky sidebar (phones get the buttons above) */}

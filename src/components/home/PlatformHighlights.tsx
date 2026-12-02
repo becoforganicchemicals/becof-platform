@@ -81,7 +81,7 @@ const cardVariants = {
 };
 
 const PlatformHighlights = () => (
-  <section className="py-24 bg-primary/5 relative overflow-hidden">
+  <section className="py-12 md:py-16 bg-primary/5 relative overflow-hidden">
     <div className="absolute inset-0 pointer-events-none">
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-primary/5 rounded-full blur-3xl" />
     </div>
@@ -91,7 +91,7 @@ const PlatformHighlights = () => (
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
-        className="text-center mb-16"
+        className="text-center mb-10"
       >
         <p className="eyebrow mb-4">
           The Full Ecosystem
@@ -104,7 +104,7 @@ const PlatformHighlights = () => (
       </motion.div>
 
       <motion.div
-        className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5"
+        className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6"
         variants={containerVariants}
         initial="hidden"
         whileInView="visible"

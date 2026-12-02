@@ -82,11 +82,11 @@ const Contact = () => {
         description="Whether you have a question about our products, a bulk order, or just want to say hello — we'd love to hear from you."
       />
 
-      <section className="py-16">
+      <section className="py-12 md:py-16">
           <div className="container">
 
             {/* ── Main grid ── */}
-            <div className="grid lg:grid-cols-5 gap-12 items-start">
+            <div className="grid lg:grid-cols-5 gap-10 items-start">
 
               {/* ── LEFT: contact cards + brand note ── */}
               <motion.div

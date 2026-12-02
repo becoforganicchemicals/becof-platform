@@ -67,9 +67,9 @@ const Affiliate = () => {
       </PageHeader>
 
       {/* ── How it works ── */}
-      <section className="py-20 bg-background">
+      <section className="py-12 md:py-16 bg-background">
         <div className="container">
-          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center mb-14">
+          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center mb-10">
             <h2 className="text-3xl font-bold text-foreground mb-2">How It Works</h2>
             <p className="text-muted-foreground">Four steps from application to your first payout.</p>
           </motion.div>
@@ -95,7 +95,7 @@ const Affiliate = () => {
       </section>
 
       {/* ── Why it's fair ── */}
-      <section className="py-16 bg-muted/30">
+      <section className="pb-12 md:pb-16">
         <div className="container">
           <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
             className="bg-card rounded-2xl border border-border p-8 shadow-sm text-center">
@@ -111,7 +111,7 @@ const Affiliate = () => {
       </section>
 
       {/* ── FAQ ── */}
-      <section className="py-20 bg-background">
+      <section className="pb-12 md:pb-16">
         <div className="container">
           <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center mb-10">
             <h2 className="text-3xl font-bold text-foreground mb-2">Common Questions</h2>
@@ -128,7 +128,7 @@ const Affiliate = () => {
             ))}
           </div>
 
-          <div className="text-center mt-12">
+          <div className="text-center mt-10">
             {!affiliateLoading && (
               <Link to={ctaHref}>
                 <Button size="lg" className="gap-2 font-semibold">

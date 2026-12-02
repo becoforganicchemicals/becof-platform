@@ -88,7 +88,7 @@ const Impact = () => {
       />
 
       {/* ── Metrics ── */}
-      <section className="py-16 bg-muted/30">
+      <section className="py-12 md:py-16">
         <div className="container">
           <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} className="text-center mb-10">
             <h2 className="text-2xl font-bold text-foreground">By the Numbers</h2>
@@ -96,11 +96,11 @@ const Impact = () => {
           </motion.div>
 
           {loading ? (
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {[...Array(6)].map((_, i) => <Skeleton key={i} className="h-44" />)}
             </div>
           ) : (
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {metrics.map((m, i) => <StatCard key={m.id} metric={m} index={i} />)}
             </div>
           )}
@@ -108,7 +108,7 @@ const Impact = () => {
       </section>
 
       {/* ── Sustainability commitment ── */}
-      <section className="py-16">
+      <section className="pb-12 md:pb-16">
         <div className="container">
           <motion.div
             initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
@@ -150,7 +150,7 @@ const Impact = () => {
       </section>
 
       {/* ── Awards ── */}
-      <section className="py-16 bg-muted/30">
+      <section className="pb-12 md:pb-16">
         <div className="container">
           <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center mb-10">
             <h2 className="text-2xl font-bold text-foreground">Awards & Recognition</h2>
@@ -158,13 +158,13 @@ const Impact = () => {
           </motion.div>
 
           {loading ? (
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {[1, 2, 3].map(n => <Skeleton key={n} className="h-56" />)}
             </div>
           ) : awards.length === 0 ? (
             <p className="text-center text-muted-foreground py-10">Awards and recognitions will appear here.</p>
           ) : (
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {awards.map((a, i) => (
                 <motion.div
                   key={a.id}

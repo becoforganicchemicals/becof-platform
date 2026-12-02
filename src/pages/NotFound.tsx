@@ -36,7 +36,7 @@ const NotFound = () => {
           <Link to="/"><Home className="h-4 w-4" /> Back to home</Link>
         </Button>
       </PageHeader>
-      <section className="py-12">
+      <section className="py-12 md:py-16">
         <div className="container grid gap-6 md:grid-cols-3">
           {SUGGESTIONS.map((s) => (
             <Link

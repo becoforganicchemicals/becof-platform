@@ -51,7 +51,7 @@ const cardVariants = {
 };
 
 const WhatWeDo = () => (
-  <section className="py-24 bg-card relative overflow-hidden">
+  <section className="py-12 md:py-16 bg-card relative overflow-hidden">
     {/* Decorative background */}
     <div className="absolute inset-0 pointer-events-none">
       <div className="absolute -top-32 -right-32 w-96 h-96 rounded-full bg-primary/5 blur-3xl" />
@@ -63,7 +63,7 @@ const WhatWeDo = () => (
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
-        className="text-center mb-16"
+        className="text-center mb-10"
       >
         <p className="eyebrow mb-4">
           Our Mission in Action

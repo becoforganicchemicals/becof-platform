@@ -45,13 +45,13 @@ const FeaturedProducts = () => {
   const formatPrice = (price: number) => `KES ${price.toLocaleString("en-KE")}`;
 
   return (
-    <section className="py-24 bg-background">
+    <section className="py-12 md:py-16 bg-background">
       <div className="container">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-14"
+          className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10"
         >
           <div>
             <p className="eyebrow mb-3">

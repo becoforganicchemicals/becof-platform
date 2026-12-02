@@ -89,16 +89,16 @@ const Careers = () => {
       />
 
       {/* Why Join Becof */}
-      <section className="py-20 bg-muted/30">
+      <section className="py-12 md:py-16">
         <div className="container">
-          <div className="text-center mb-16">
+          <div className="text-center mb-10">
             <h2 className="text-3xl md:text-4xl font-bold mb-4">Why Join Becof?</h2>
             <p className="text-muted-foreground max-w-7xl mx-auto">
               We don’t just build products — we build purpose-driven careers.
             </p>
           </div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
             {[
               {
                 title: "Our Mission",
@@ -136,9 +136,9 @@ const Careers = () => {
       </section>
 
       {/* Career Growth & Development */}
-      <section className="py-24">
+      <section className="pb-12 md:pb-16">
         <div className="container">
-          <div className="text-center mb-16">
+          <div className="text-center mb-10">
             <h2 className="text-3xl md:text-4xl font-bold mb-4">
               Career Growth & Development
             </h2>
@@ -170,15 +170,15 @@ const Careers = () => {
       </section>
 
       {/* What We Value */}
-      <section className="py-20 bg-muted/30">
+      <section className="pb-12 md:pb-16">
         <div className="container">
-          <div className="text-center mb-16">
+          <div className="text-center mb-10">
             <h2 className="text-3xl md:text-4xl font-bold mb-4">
               What We Value
             </h2>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-8">
+          <div className="grid md:grid-cols-3 gap-6">
             {[
               {
                 title: "Innovation",
@@ -210,7 +210,7 @@ const Careers = () => {
       </section>
 
       {/* Life at Becof */}
-      <section className="py-24">
+      <section className="pb-12 md:pb-16">
         <div className="container text-center">
           <h2 className="text-3xl md:text-4xl font-bold mb-6">
             Life at Becof
@@ -223,7 +223,7 @@ const Careers = () => {
       </section>
 
       {/* Final CTA */}
-      <section className="py-16 bg-primary text-primary-foreground text-center">
+      <section className="py-12 md:py-16 bg-primary text-primary-foreground text-center">
         <div className="container">
           <h2 className="text-3xl font-bold mb-4">
             Ready to Shape the Future?
@@ -244,7 +244,7 @@ const Careers = () => {
       </section>
 
       {/* Open Positions */}
-      <section className="py-16">
+      <section className="py-12 md:py-16">
         <div className="container">
           {isLoading ? (
             <div className="flex justify-center py-12">

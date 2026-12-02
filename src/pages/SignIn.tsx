@@ -166,7 +166,7 @@ const SignIn = () => {
   if (registered) {
     return (
       <Layout>
-        <section className="py-16 min-h-[80vh] flex items-center">
+        <section className="py-12 md:py-16 min-h-[80vh] flex items-center">
           <div className="container">
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
@@ -205,7 +205,7 @@ const SignIn = () => {
         description="Sign in or create an account with Becof Organic Chemicals to shop, track orders, and manage your loyalty rewards."
         url="https://www.becoforganicchemicals.com/signin"
       />
-      <section className="py-16 min-h-[80vh] flex items-center">
+      <section className="py-12 md:py-16 min-h-[80vh] flex items-center">
         <div className="container">
           <motion.div
             initial={{ opacity: 0, y: 24 }}

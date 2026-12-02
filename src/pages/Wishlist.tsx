@@ -53,7 +53,7 @@ const Wishlist = () => {
   return (
     <Layout>
       <WishlistSEO />
-      <section className="py-10">
+      <section className="py-12 md:py-16">
         <div className="container">
           <h1 className="text-3xl font-bold mb-8 flex items-center gap-2"><Heart className="h-7 w-7 text-destructive" /> My Wishlist</h1>
           {loading ? (

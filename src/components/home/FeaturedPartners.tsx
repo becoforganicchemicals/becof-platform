@@ -36,13 +36,13 @@ const FeaturedPartners = () => {
   if (partners.length === 0) return null;
 
   return (
-    <section className="py-24 bg-muted/30">
+    <section className="py-12 md:py-16">
       <div className="container">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="text-center mb-16"
+          className="text-center mb-10"
         >
           <p className="eyebrow mb-4">
             Trusted Partners
@@ -54,7 +54,7 @@ const FeaturedPartners = () => {
         </motion.div>
 
         <motion.div
-          className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5"
+          className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-6"
           variants={containerVariants}
           initial="hidden"
           whileInView="visible"
@@ -82,7 +82,7 @@ const FeaturedPartners = () => {
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="text-center mt-12"
+          className="text-center mt-10"
         >
           <Link to="/partners">
             <Button variant="outline" className="gap-2">

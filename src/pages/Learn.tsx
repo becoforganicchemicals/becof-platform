@@ -88,7 +88,7 @@ const Learn = () => {
       />
 
       {/* Tabs + Articles */}
-      <section className="py-12">
+      <section className="py-12 md:py-16">
         <div className="container">
           {/* Tab bar */}
           <div className="flex flex-wrap gap-2 mb-10">

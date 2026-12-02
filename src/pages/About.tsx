@@ -137,10 +137,10 @@ const About = () => (
       title="About Becof"
       description="Founded in November 2024, Becof Organic Chemicals Limited is an agri-biotechnology company transforming agricultural sustainability in Kenya and beyond."
     />
-    <section className="py-16">
+    <section className="py-12 md:py-16">
       <div className="container">
 
-        <div className="grid md:grid-cols-2 gap-8 mb-16">
+        <div className="grid md:grid-cols-2 gap-6">
           <motion.div initial={{ opacity: 0, x: -20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }}
             className="bg-card rounded-2xl border border-border p-8 hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
             <div className="flex items-center gap-3 mb-4">
@@ -167,14 +167,14 @@ const About = () => (
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="text-center mb-12 mt-24"
+          className="text-center mb-10 mt-16"
         >
           <h2 className="text-3xl md:text-4xl font-bold mb-4">Core Values</h2>
           <p className="text-muted-foreground max-w-2xl mx-auto">
             The principles that guide every innovation, partnership, and decision we make.
           </p>
         </motion.div>
-        <div className="grid gap-8 lg:grid-cols-3">
+        <div className="grid gap-6 lg:grid-cols-3">
           {values.slice(0, 3).map((v, i) => (
             <motion.div
               key={v.title}
@@ -193,7 +193,7 @@ const About = () => (
           ))}
         </div>
 
-        <div className="grid gap-8 lg:grid-cols-2 mt-8">
+        <div className="grid gap-6 lg:grid-cols-2 mt-6">
           {values.slice(3).map((v, i) => (
             <motion.div
               key={v.title}
@@ -216,14 +216,14 @@ const About = () => (
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="text-center mb-12 mt-24"
+          className="text-center mb-10 mt-16"
         >
           <h2 className="text-3xl md:text-4xl font-bold mb-4">Becof Principles</h2>
           <p className="text-muted-foreground max-w-2xl mx-auto">
             The operational commitments that shape how we build, serve, and grow.
           </p>
         </motion.div>
-        <div className="grid gap-8 lg:grid-cols-3">
+        <div className="grid gap-6 lg:grid-cols-3">
           {principles.slice(0, 3).map((p, i) => (
             <motion.div
               key={p.title}
@@ -242,7 +242,7 @@ const About = () => (
           ))}
         </div>
 
-        <div className="grid gap-8 lg:grid-cols-2 mt-8">
+        <div className="grid gap-6 lg:grid-cols-2 mt-6">
           {principles.slice(3).map((p, i) => (
             <motion.div
               key={p.title}
@@ -266,9 +266,9 @@ const About = () => (
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="mt-32"
+          className="mt-16"
         >
-          <div className="text-center mb-16">
+          <div className="text-center mb-10">
             <h2 className="text-3xl md:text-4xl font-bold mb-4">
               Leadership Team
             </h2>
@@ -277,15 +277,15 @@ const About = () => (
             </p>
           </div>
 
-          <div className="space-y-24 md:space-y-32">
+          <div className="space-y-16">
             {founders.map((f, i) => (
               <FounderProfile key={f.name} founder={f} index={i} />
             ))}
           </div>
 
           {team.length > 0 && (
-            <div className="mt-32">
-              <div className="text-center mb-12">
+            <div className="mt-16">
+              <div className="text-center mb-10">
                 <h3 className="text-2xl md:text-3xl font-bold mb-3">The Team</h3>
                 <p className="text-muted-foreground max-w-2xl mx-auto">
                   The people turning Becof's research into products farmers can rely on.
@@ -301,9 +301,9 @@ const About = () => (
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="mt-32"
+          className="mt-16"
         >
-          <div className="text-center mb-16">
+          <div className="text-center mb-10">
             <h2 className="text-3xl md:text-4xl font-bold mb-4">
               Our Journey
             </h2>
@@ -322,7 +322,7 @@ const About = () => (
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.1 }}
-                className="relative md:pl-16 mb-12"
+                className="relative md:pl-16 mb-6 last:mb-0"
               >
                 <div className="hidden md:block absolute left-0 top-2 w-8 h-8 rounded-full bg-primary" />
                 <div className="bg-card border border-border rounded-2xl p-6 hover:shadow-lg transition">

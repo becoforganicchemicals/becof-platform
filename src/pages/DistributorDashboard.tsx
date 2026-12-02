@@ -194,7 +194,7 @@ const DistributorDashboard = () => {
   if (forcePassword || mustChangePassword) {
     return (
       <Layout>
-        <section className="py-16 min-h-[80vh] flex items-center">
+        <section className="py-12 md:py-16 min-h-[80vh] flex items-center">
           <div className="container">
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="max-w-md mx-auto">
               <Card>
@@ -252,7 +252,7 @@ const DistributorDashboard = () => {
     <Layout>
       <SEO title="Distributor Dashboard | Becof" description="Manage your distributor account, orders, and products." url="https://www.becoforganicchemicals.com/distributor" />
 
-      <section className="py-8 bg-muted/30 min-h-screen">
+      <section className="py-12 md:py-16 bg-muted/30 min-h-screen">
         <div className="container space-y-6">
 
           {/* ── Header ── */}

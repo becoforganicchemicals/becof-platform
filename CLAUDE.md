@@ -62,6 +62,21 @@ classes or a `.dark` theme.
 - Shadows: `shadow-sm` at rest, `shadow-lg` on hover or for floating layers. No others.
 - Cards: use `<Card>` (or `bg-card border border-border rounded-2xl shadow-sm`).
 
+**Spacing** — one scale everywhere, so gaps look the same on every page:
+- Every `<section>`: `py-12 md:py-16` (48 px phone, 64 px desktop). `<PageHeader>` uses the same.
+  The full-screen home hero is the only exception.
+- Two sections in a row on the same background: the second uses `pb-12 md:pb-16` (no top
+  padding), or the paddings stack into a 128 px hole. Only a visible change of background
+  (`bg-card`, `bg-primary/5`, `bg-primary`) or a border justifies full padding on both.
+  `bg-muted/30` is too faint to separate sections — don't use it as a section band.
+- Section heading block (eyebrow, title, intro) to its content: `mb-10`.
+- A second heading block inside the same section: `mt-16`.
+- Grids and stacks of cards: `gap-6` (`space-y-6` / `mt-6` between stacked grids or cards).
+- Two-column page layouts (content plus sidebar, form plus panel, image plus text): `gap-10`.
+- A button or link row under a grid: `mt-10`.
+- Admin pages: root `space-y-6`.
+- Never `py-20`/`py-24` on sections or `mt-20`+ / `mb-12`+ between blocks; those gaps are too big.
+
 **Headings and page headers**
 - Public pages open with `<PageHeader>` (eyebrow, serif title, intro, soft band) — one style.
 - Eyebrow labels: the `.eyebrow` class (small spaced capitals in `earth` brown).

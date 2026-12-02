@@ -496,7 +496,7 @@ const Checkout = () => {
   return (
     <Layout>
       <CheckoutSEO />
-      <section className="py-10">
+      <section className="py-12 md:py-16">
         <div className="container">
           <Link to="/cart" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-primary mb-6">
             <ArrowLeft className="h-4 w-4" /> Back to Cart
@@ -504,7 +504,7 @@ const Checkout = () => {
           <h1 className="text-3xl font-bold mb-8">Checkout</h1>
           <PendingOrderBanner />
 
-          <div className="grid md:grid-cols-5 gap-8">
+          <div className="grid md:grid-cols-5 gap-10">
             <form onSubmit={handleSubmitDetails} className="md:col-span-3 space-y-4">
               <h2 className="font-semibold text-lg">Shipping Details</h2>
               {!user && (

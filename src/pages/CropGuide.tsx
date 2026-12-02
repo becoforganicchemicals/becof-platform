@@ -81,7 +81,7 @@ const CropGuide = () => {
         {programme.crops && <p className="text-sm text-muted-foreground">Covers: {programme.crops}.</p>}
       </PageHeader>
 
-      <section className="py-12">
+      <section className="py-12 md:py-16">
         <div className="container space-y-12">
           <div>
             <h2 className="text-2xl font-semibold mb-2">The {programme.name.toLowerCase()} programme</h2>

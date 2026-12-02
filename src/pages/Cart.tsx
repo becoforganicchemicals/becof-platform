@@ -44,11 +44,11 @@ const Cart = () => {
   return (
     <Layout>
       <CartSEO />
-      <section className="py-10">
+      <section className="py-12 md:py-16">
         <div className="container">
           <h1 className="text-3xl font-bold mb-8">Shopping Cart</h1>
           <PendingOrderBanner />
-          <div className="grid lg:grid-cols-3 gap-8">
+          <div className="grid lg:grid-cols-3 gap-10">
             <div className="lg:col-span-2 space-y-4">
               {items.map((item, i) => (
                 <motion.div key={item.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}

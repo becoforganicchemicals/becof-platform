@@ -50,7 +50,7 @@ const LegalLayout = ({
     <Layout>
       <SEO title={title} description={description} url={`${SITE_URL}${pathname}`} />
       <PageHeader eyebrow="Legal" title={title} description={`Last updated: ${lastUpdated}`} />
-      <section className="py-12">
+      <section className="py-12 md:py-16">
         <div className="container">
 
           <div className="grid lg:grid-cols-4 gap-10">

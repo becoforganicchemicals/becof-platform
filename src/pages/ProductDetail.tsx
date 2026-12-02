@@ -199,7 +199,7 @@ const ProductDetail = () => {
 
 
 
-      <section className="py-8">
+      <section className="py-12 md:py-16">
         <div className="container">
           <Link to="/products" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-primary mb-6">
             <ArrowLeft className="h-4 w-4" /> Back to Products

@@ -374,7 +374,7 @@ const LearnDetail = () => {
             </div>
 
             {/* Article hero */}
-            <section className="bg-gradient-to-br from-primary/5 to-primary/10 border-b border-primary/10 py-12">
+            <section className="bg-gradient-to-br from-primary/5 to-primary/10 border-b border-primary/10 py-12 md:py-16">
                 <div className="container">
                     <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
                         {category && (
@@ -418,11 +418,11 @@ const LearnDetail = () => {
             </section>
 
             {/* Article body */}
-            <section className="py-12">
+            <section className="py-12 md:py-16">
                 <div className="container">
                   {/* Article + sidebar fill the container; the article column
                       keeps a comfortable line length for reading. */}
-                  <div className="grid lg:grid-cols-[minmax(0,1fr)_20rem] gap-12">
+                  <div className="grid lg:grid-cols-[minmax(0,1fr)_20rem] gap-10">
                     <motion.div
                         initial={{ opacity: 0, y: 12 }}
                         animate={{ opacity: 1, y: 0 }}
@@ -477,7 +477,7 @@ const LearnDetail = () => {
 
             {/* Related articles */}
             {related.length > 0 && (
-                <section className="py-12 bg-muted/30 border-t border-border">
+                <section className="py-12 md:py-16 bg-muted/30 border-t border-border">
                     <div className="container">
                       <div>
                         <h2 className="text-xl font-bold mb-6">More from {category?.name || "this category"}</h2>

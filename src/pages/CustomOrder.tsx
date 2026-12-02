@@ -143,7 +143,7 @@ const CustomOrder = () => {
                 description="Request a custom order for out-of-stock products at Becof Organic Chemicals."
                 url="https://www.becoforganicchemicals.com/custom-order"
             />
-            <section className="py-10">
+            <section className="py-12 md:py-16">
                 <div className="container">
                   <div>
                     <button onClick={() => navigate(-1)} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-primary mb-6">

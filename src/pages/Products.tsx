@@ -128,7 +128,7 @@ const Products = () => {
         title="Our Products"
         description="Explore our range of sustainable organic chemical products designed for agriculture."
       />
-      <section className="py-12">
+      <section className="py-12 md:py-16">
         <div className="container">
 
           <CropButtons className="mb-8" title="Not sure which to choose? Shop by crop" />

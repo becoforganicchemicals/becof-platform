@@ -40,7 +40,7 @@ export const FounderProfile = ({ founder, index }: { founder: Founder; index: nu
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-80px" }}
       transition={{ duration: 0.6 }}
-      className="grid gap-10 lg:grid-cols-12 lg:gap-16 items-center"
+      className="grid gap-10 lg:grid-cols-12 items-center"
     >
       {/* Portrait */}
       <div className={`relative lg:col-span-5 min-w-0 ${flip ? "lg:order-2" : ""}`}>
@@ -126,7 +126,7 @@ export const FounderProfile = ({ founder, index }: { founder: Founder; index: nu
 
 /** Compact card grid for the wider team; each card opens the full bio. */
 export const TeamGrid = ({ members }: { members: TeamMember[] }) => (
-  <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+  <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
     {members.map((m, i) => (
       <Dialog key={m.name}>
         <DialogTrigger asChild>

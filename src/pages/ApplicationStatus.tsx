@@ -71,7 +71,7 @@ const ApplicationStatus = () => {
         url="https://www.becoforganicchemicals.com/application-status"
       />
 
-      <section className="py-16 min-h-[70vh]">
+      <section className="py-12 md:py-16 min-h-[70vh]">
         <div className="container">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="max-w-lg mx-auto">
             <div className="text-center mb-8">

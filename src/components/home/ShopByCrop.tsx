@@ -2,7 +2,7 @@ import CropButtons from "@/components/CropButtons";
 
 // Homepage: send farmers straight to the programme for their crop.
 const ShopByCrop = () => (
-  <section className="py-16 bg-muted/30">
+  <section className="pb-12 md:pb-16">
     <div className="container">
       <div className="mb-8">
         <p className="eyebrow mb-3">

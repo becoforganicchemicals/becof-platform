@@ -19,7 +19,7 @@ const Crops = () => (
       title="Shop by crop"
       description="Choose your crop to see which Becof products to use, when to apply them, and exactly how much you need for your farm."
     />
-    <section className="py-12">
+    <section className="py-12 md:py-16">
       <div className="container">
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {CROP_PROGRAMMES.map((crop) => (

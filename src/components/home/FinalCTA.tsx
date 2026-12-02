@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Handshake, ShoppingBag, Megaphone, ArrowRight } from "lucide-react";
 
 const FinalCTA = () => (
-  <section className="py-24 bg-background">
+  <section className="pb-12 md:pb-16">
     <div className="container">
 
       {/* CTA card */}
