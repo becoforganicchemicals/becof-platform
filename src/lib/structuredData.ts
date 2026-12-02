@@ -28,7 +28,8 @@ export const organizationSchema = {
       name: "Benjamin Baya",
       jobTitle: "Co-Founder & Chief Executive Officer",
       url: "https://benjaminbaya.com",
-      image: `${SITE_URL}/images/benjamin-baya.jpg`,
+      sameAs: ["https://linkedin.com/in/b3njaminbaya"],
+      image: `${SITE_URL}/images/benjamin-baya-portrait.jpg`,
     },
     {
       "@type": "Person",

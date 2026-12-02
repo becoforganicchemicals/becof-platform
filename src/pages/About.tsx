@@ -1,8 +1,11 @@
 import Layout from "@/components/layout/Layout";
 import { motion } from "framer-motion";
 import SEO from "@/components/SEO";
+import PageHeader from "@/components/shared/PageHeader";
 import { organizationSchema, breadcrumbSchema } from "@/lib/structuredData";
-import { Target, Eye, Leaf, Users, Scale, Lightbulb, Handshake, TrendingUp, Globe, Smile, Settings, Rocket, } from "lucide-react";
+import { founders, team } from "@/lib/team";
+import { FounderProfile, TeamGrid } from "@/components/about/Team";
+import { Target, Eye, Leaf, Users, Scale, Lightbulb, Handshake, TrendingUp, Globe, Smile, Settings, Rocket } from "lucide-react";
 
 
 const values = [
@@ -62,22 +65,6 @@ const principles = [
   },
 ];
 
-const leadership = [
-  {
-    name: "Benjamin Baya",
-    role: "Co-Founder & Chief Executive Officer",
-    bio: "Chemical engineering graduate and software engineer. Leads the company's strategy and built its digital platform.",
-    image: "/images/benjamin-baya.jpg",
-    url: "https://benjaminbaya.com"
-  },
-  {
-    name: "Andrew Omwenga",
-    role: "Co-Founder & Chief Operating Officer",
-    bio: "Chemical engineering graduate. Leads the company's operations.",
-    image: "/images/andrew-omwenga.jpeg"
-  },
-];
-
 const timeline = [
   {
     date: "October 2023",
@@ -86,16 +73,46 @@ const timeline = [
       "Benjamin Baya registered Becof Chemicals as a business name, planting the first seeds of a sustainable chemical vision.",
   },
   {
+    date: "December 2023",
+    title: "Kenya Innovation Week & Presidential Innovation Award",
+    description:
+      "Through its partnership with the Kenya National Innovation Agency (KeNIA), Becof exhibited its products at Kenya Innovation Week 2023, Commonwealth Edition, in Nairobi. Benjamin Baya pitched Becof and won the Presidential Innovation Challenge & Award 2023–2024 as Top Innovator for Kilifi County, earning the company a KES 500,000 enterprise grant.",
+  },
+  {
     date: "December 27, 2023",
     title: "First Operations",
     description:
       "Trading as Becof Chemicals, the business began operations, focused on redefining chemical manufacturing for environmental safety and agricultural transformation.",
   },
   {
+    date: "September 3–8, 2024",
+    title: "Mombasa International Show 2024",
+    description:
+      "Through its partnership with the National Commission for Science, Technology and Innovation (NACOSTI), Becof exhibited its products at the Mombasa International Show, introducing large crowds of farmers and visitors on the coast to organic alternatives to synthetic farm chemicals.",
+  },
+  {
+    date: "September 23–29, 2024",
+    title: "Nairobi International Trade Fair 2024",
+    description:
+      "Again through NACOSTI, Becof exhibited its products at the Nairobi International Trade Fair, meeting large numbers of farmers, agro-dealers and potential partners in the capital.",
+  },
+  {
     date: "November 20, 2024",
     title: "Becof Organic Chemicals Limited Founded",
     description:
       "The company was founded on its incorporation as a private limited company, with Benjamin Baya and Andrew Omwenga as co-founders and director shareholders, building on the work begun as Becof Chemicals.",
+  },
+  {
+    date: "September 29 – October 5, 2025",
+    title: "Nairobi International Trade Fair 2025",
+    description:
+      "Becof returned to the Nairobi International Trade Fair through its NACOSTI partnership, exhibiting its products to farmers, agro-dealers and partners for a second year.",
+  },
+  {
+    date: "October 27–31, 2025",
+    title: "Pwani Innovation Week 2025",
+    description:
+      "Through its partnership with KeNIA, Becof exhibited its products at Pwani Innovation Week in Mombasa, showcasing organic farm inputs to innovators, farmers and partners from across the coast region.",
   },
   {
     date: "Present",
@@ -114,18 +131,18 @@ const About = () => (
       url="https://www.becoforganicchemicals.com/about"
       jsonLd={[organizationSchema, breadcrumbSchema([{ name: "Home", path: "/" }, { name: "About", path: "/about" }])]}
     />
+    <PageHeader
+      align="center"
+      eyebrow="Who we are"
+      title="About Becof"
+      description="Founded in November 2024, Becof Organic Chemicals Limited is an agri-biotechnology company transforming agricultural sustainability in Kenya and beyond."
+    />
     <section className="py-16">
       <div className="container">
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="max-w-3xl mx-auto text-center mb-16">
-          <h1 className="text-4xl font-bold mb-6">About Becof</h1>
-          <p className="text-muted-foreground text-lg leading-relaxed">
-            Founded in November 2024, Becof Organic Chemicals Limited is an agri-biotechnology company transforming agricultural sustainability in Kenya and beyond.
-          </p>
-        </motion.div>
 
         <div className="grid md:grid-cols-2 gap-8 mb-16">
           <motion.div initial={{ opacity: 0, x: -20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }}
-            className="bg-card rounded-2xl border border-border p-8 hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+            className="bg-card rounded-2xl border border-border p-8 hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
             <div className="flex items-center gap-3 mb-4">
               <Eye className="h-6 w-6 text-primary" />
               <h2 className="text-2xl font-bold">Our Vision</h2>
@@ -135,7 +152,7 @@ const About = () => (
             </p>
           </motion.div>
           <motion.div initial={{ opacity: 0, x: 20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }}
-            className="bg-card rounded-2xl border border-border p-8 hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+            className="bg-card rounded-2xl border border-border p-8 hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
             <div className="flex items-center gap-3 mb-4">
               <Target className="h-6 w-6 text-secondary" />
               <h2 className="text-2xl font-bold">Our Mission</h2>
@@ -165,7 +182,7 @@ const About = () => (
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.1 }}
-              className="group bg-card border border-border rounded-2xl p-8 hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
+              className="group bg-card border border-border rounded-2xl p-8 hover:shadow-lg hover:-translate-y-1 transition-all duration-300"
             >
               <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center mb-6 group-hover:bg-primary group-hover:text-white transition-all">
                 <v.icon className="h-7 w-7 text-primary group-hover:text-white transition-colors" />
@@ -184,7 +201,7 @@ const About = () => (
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.1 }}
-              className="group bg-card border border-border rounded-2xl p-8 hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
+              className="group bg-card border border-border rounded-2xl p-8 hover:shadow-lg hover:-translate-y-1 transition-all duration-300"
             >
               <div className="w-14 h-14 rounded-2xl bg-secondary/10 flex items-center justify-center mb-6 group-hover:bg-secondary group-hover:text-white transition-all">
                 <v.icon className="h-7 w-7 text-secondary group-hover:text-white transition-colors" />
@@ -214,7 +231,7 @@ const About = () => (
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.1 }}
-              className="group bg-card border border-border rounded-2xl p-8 hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
+              className="group bg-card border border-border rounded-2xl p-8 hover:shadow-lg hover:-translate-y-1 transition-all duration-300"
             >
               <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center mb-6 group-hover:bg-primary group-hover:text-white transition-all">
                 <p.icon className="h-7 w-7 text-primary group-hover:text-white transition-colors" />
@@ -233,7 +250,7 @@ const About = () => (
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.1 }}
-              className="group bg-card border border-border rounded-2xl p-8 hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
+              className="group bg-card border border-border rounded-2xl p-8 hover:shadow-lg hover:-translate-y-1 transition-all duration-300"
             >
               <div className="w-14 h-14 rounded-2xl bg-secondary/10 flex items-center justify-center mb-6 group-hover:bg-secondary group-hover:text-white transition-all">
                 <p.icon className="h-7 w-7 text-secondary group-hover:text-white transition-colors" />
@@ -260,43 +277,23 @@ const About = () => (
             </p>
           </div>
 
-          <div className="grid md:grid-cols-2 gap-10">
-            {leadership.map((leader, i) => (
-              <motion.div
-                key={leader.name}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.1 }}
-                className="bg-card border border-border rounded-2xl p-8 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 text-center"
-              >
-                <img
-                  src={leader.image}
-                  alt={leader.name}
-                  className="w-32 h-32 mx-auto rounded-full object-cover mb-6 border-4 border-primary/20"
-                />
-                <h3 className="text-xl font-semibold mb-1">
-                  {leader.name}
-                </h3>
-                <p className="text-primary font-medium mb-4">
-                  {leader.role}
-                </p>
-                {"url" in leader && leader.url && (
-                  <a
-                    href={leader.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-block mb-4 text-sm font-medium text-primary underline-offset-4 hover:underline"
-                  >
-                    {leader.url.replace("https://", "")}
-                  </a>
-                )}
-                <p className="text-muted-foreground leading-relaxed">
-                  {leader.bio}
-                </p>
-              </motion.div>
+          <div className="space-y-24 md:space-y-32">
+            {founders.map((f, i) => (
+              <FounderProfile key={f.name} founder={f} index={i} />
             ))}
           </div>
+
+          {team.length > 0 && (
+            <div className="mt-32">
+              <div className="text-center mb-12">
+                <h3 className="text-2xl md:text-3xl font-bold mb-3">The Team</h3>
+                <p className="text-muted-foreground max-w-2xl mx-auto">
+                  The people turning Becof's research into products farmers can rely on.
+                </p>
+              </div>
+              <TeamGrid members={team} />
+            </div>
+          )}
         </motion.div>
 
         {/* Company Timeline */}
@@ -311,7 +308,7 @@ const About = () => (
               Our Journey
             </h2>
             <p className="text-muted-foreground max-w-2xl mx-auto">
-              From vision to incorporation — a timeline of purpose, growth, and transformation.
+              From a final-year project to national stages — a timeline of purpose, growth, and transformation.
             </p>
           </div>
 
