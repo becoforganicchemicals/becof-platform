@@ -70,13 +70,29 @@ serve(async (req) => {
             .single();
         if (payoutErr || !payout) return fail(payoutErr?.message || "Failed to create payout request", 500);
 
-        const { error: linkErr } = await supabase
+        // Claim the commissions for this payout. `.is("payout_id", null)` makes
+        // the claim atomic: if two requests arrive at once, each commission is
+        // linked to only one payout, and each payout is worth only what it
+        // actually claimed — so the same commission can never be paid twice.
+        const { data: claimed, error: linkErr } = await supabase
             .from("affiliate_commissions")
             .update({ payout_id: payout.id })
-            .in("id", rows.map((r) => r.id));
-        if (linkErr) return fail(linkErr.message, 500);
+            .in("id", rows.map((r) => r.id))
+            .is("payout_id", null)
+            .eq("status", "payable")
+            .select("id, commission_amount");
+        const claimedRows = claimed || [];
+        const claimedTotal = claimedRows.reduce((sum, r) => sum + Number(r.commission_amount), 0);
 
-        return new Response(JSON.stringify({ success: true, amount: payout.amount }), {
+        if (linkErr || claimedRows.length === 0) {
+            await supabase.from("affiliate_payouts").delete().eq("id", payout.id);
+            return fail(linkErr ? "Failed to create payout request" : "These commissions are already in another payout request", linkErr ? 500 : 409);
+        }
+        if (claimedTotal !== Number(payout.amount)) {
+            await supabase.from("affiliate_payouts").update({ amount: claimedTotal }).eq("id", payout.id);
+        }
+
+        return new Response(JSON.stringify({ success: true, amount: claimedTotal }), {
             headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
 

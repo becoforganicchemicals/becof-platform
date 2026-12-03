@@ -33,7 +33,8 @@ serve(async (req) => {
         if (roleErr || !isAdmin) return fail("Admin access required", 403);
 
         const { user_id, points, description } = await req.json();
-        if (!user_id || !points || points === 0) return fail("user_id and a non-zero points value are required");
+        if (!user_id || !Number.isInteger(points) || points === 0) return fail("user_id and a non-zero whole number of points are required");
+        if (Math.abs(points) > 100000) return fail("Adjustments are limited to 100,000 points at a time");
         if (!description || !description.trim()) return fail("A reason/description is required for manual adjustments");
 
         const supabase = createClient(SUPABASE_URL, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
@@ -55,6 +56,7 @@ serve(async (req) => {
         });
 
     } catch (err) {
-        return fail(String(err), 500);
+        console.error("admin-adjust-points error:", err);
+        return fail("Could not adjust points. Please try again.", 500);
     }
 });
