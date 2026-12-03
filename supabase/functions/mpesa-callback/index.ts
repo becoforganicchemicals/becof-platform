@@ -5,6 +5,7 @@
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { queryStkStatus } from "../_shared/daraja.ts";
 
 // Safaricom cancellation code — everything else is treated as a generic failure.
 const USER_CANCELLED_CODE = 1032;
@@ -40,12 +41,12 @@ serve(async (req) => {
         // side effects exactly once, at the moment payment actually lands.
         const { data: standardOrder } = await supabase
             .from("orders")
-            .select("id, user_id, payment_status, coupon_id, points_redeemed")
+            .select("id, user_id, payment_status, coupon_id, points_redeemed, total_amount")
             .eq("mpesa_checkout_request_id", CheckoutRequestID)
             .maybeSingle();
 
         let table: "orders" | "custom_orders" | null = null;
-        let order: { id: string; user_id: string | null; payment_status?: string | null; coupon_id?: string | null; points_redeemed?: number | null } | null = null;
+        let order: { id: string; user_id: string | null; payment_status?: string | null; coupon_id?: string | null; points_redeemed?: number | null; total_amount?: number | null; deposit_amount?: number | null } | null = null;
 
         if (standardOrder) {
             table = "orders";
@@ -53,7 +54,7 @@ serve(async (req) => {
         } else {
             const { data: customOrder } = await supabase
                 .from("custom_orders")
-                .select("id, user_id")
+                .select("id, user_id, deposit_amount")
                 .eq("mpesa_checkout_request_id", CheckoutRequestID)
                 .maybeSingle();
             if (customOrder) {
@@ -70,33 +71,61 @@ serve(async (req) => {
         const isCustom = table === "custom_orders";
         const orderType = isCustom ? "custom" : "standard";
 
-        if (ResultCode === 0) {
+        // This URL is public (Safaricom sends no auth header), so anyone could
+        // post a fake "ResultCode: 0" here. Never trust the body: ask Safaricom
+        // directly how this STK push really ended, and act only on that answer.
+        // If Safaricom hasn't resolved it yet, change nothing — the admin
+        // "Check M-Pesa status" button (mpesa-stk-query) can settle it later.
+        // Safaricom sends the callback the moment the payment completes, and
+        // its query endpoint can lag a few seconds behind — retry briefly.
+        let verified = await queryStkStatus(CheckoutRequestID);
+        for (let attempt = 1; !verified.resolved && attempt <= 3; attempt++) {
+            await new Promise(r => setTimeout(r, 2500));
+            verified = await queryStkStatus(CheckoutRequestID);
+        }
+        if (!verified.resolved) {
+            console.error("mpesa-callback: Daraja has not resolved", CheckoutRequestID, "-", verified.description, "| callback said", ResultCode);
+            return ack();
+        }
+        if (String(verified.resultCode) !== String(ResultCode)) {
+            console.error("mpesa-callback: callback ResultCode", ResultCode, "does not match Daraja", verified.resultCode, "for", CheckoutRequestID, "— using Daraja");
+        }
+        const verifiedCode = Number(verified.resultCode);
+
+        if (verifiedCode === 0) {
+            // Payment is confirmed by Safaricom. The receipt number only arrives
+            // in the callback body, so it is taken from there, but only if it
+            // looks like a real M-Pesa receipt (letters and digits).
             const items: Array<{ Name: string; Value: string | number }> = CallbackMetadata?.Item ?? [];
             const getItem = (name: string) => items.find(i => i.Name === name)?.Value;
-            const amount = getItem("Amount");
-            const receipt = getItem("MpesaReceiptNumber") as string | undefined;
+            const amount = isCustom ? order.deposit_amount : order.total_amount;
+            const rawReceipt = getItem("MpesaReceiptNumber");
+            const receipt = typeof rawReceipt === "string" && /^[A-Z0-9]{6,20}$/i.test(rawReceipt) ? rawReceipt : undefined;
 
-            // Atomic "claim", run BEFORE anything else touches this row: only
-            // actually updates (and returns) a row if this call is the one
-            // transitioning the order into paid. Deliberately separate from
-            // the always-runs update below — that one must stay unconditional
-            // so a callback arriving after mpesa-stk-query already marked the
-            // order paid still backfills mpesa_receipt_number (query
-            // responses don't carry a receipt; only this callback's
-            // CallbackMetadata does).
+            // Atomic "claim": only updates (and returns) a row if this call is
+            // the one moving the order into paid. The order status moves to
+            // confirmed / deposit_paid only here, so a late or repeated
+            // callback can never pull an order an admin has already
+            // dispatched or delivered back to "confirmed".
             const { data: claimedRows } = await supabase.from(table)
-                .update({ payment_status: "paid" })
+                .update({
+                    payment_status: "paid",
+                    status: isCustom ? "deposit_paid" : "confirmed",
+                    ...(isCustom ? { deposit_paid: true } : {}),
+                })
                 .eq("id", order.id)
                 .neq("payment_status", "paid")
                 .select("id");
             const wonTheRace = (claimedRows?.length ?? 0) > 0;
 
-            await supabase.from(table).update({
-                payment_status: "paid",
-                mpesa_receipt_number: receipt ?? null,
-                status: isCustom ? "deposit_paid" : "confirmed",
-                ...(isCustom ? { deposit_paid: true, deposit_receipt: receipt ?? null } : {}),
-            }).eq("id", order.id);
+            // Backfill the receipt even when mpesa-stk-query marked the order
+            // paid first (query responses carry no receipt; only this callback does).
+            if (receipt) {
+                await supabase.from(table).update({
+                    mpesa_receipt_number: receipt,
+                    ...(isCustom ? { deposit_receipt: receipt } : {}),
+                }).eq("id", order.id);
+            }
 
             // Coupon usage + points redemption are applied exactly once, only
             // for standard orders, only on the actual transition into "paid"
@@ -144,23 +173,28 @@ serve(async (req) => {
                 }
             }
 
-            if (order.user_id) {
+            // Tell the customer once, when the order first becomes paid, not
+            // again for every retried callback.
+            if (wonTheRace && order.user_id) {
                 await supabase.from("order_notifications").insert({
                     user_id: order.user_id,
                     order_id: order.id,
                     order_type: orderType,
                     type: "payment_received",
-                    message: `Payment of KES ${amount} received. Receipt: ${receipt}`,
+                    message: `Payment of KES ${Number(amount).toLocaleString()} received.${receipt ? ` Receipt: ${receipt}` : ""}`,
                 });
             }
 
-            await supabase.functions.invoke("send-order-email", {
-                body: { order_id: order.id, order_type: orderType, type: "payment_received", amount, receipt },
-            });
+            if (wonTheRace) {
+                await supabase.functions.invoke("send-order-email", {
+                    body: { order_id: order.id, order_type: orderType, type: "payment_received", amount, receipt },
+                });
+            }
         } else {
+            // Never downgrade an order that is already paid.
             await supabase.from(table).update({
-                payment_status: ResultCode === USER_CANCELLED_CODE ? "cancelled" : "failed",
-            }).eq("id", order.id);
+                payment_status: verifiedCode === USER_CANCELLED_CODE ? "cancelled" : "failed",
+            }).eq("id", order.id).neq("payment_status", "paid");
         }
 
         return ack();

@@ -18,6 +18,8 @@ import { trackMetaEvent } from "@/lib/metaPixel";
 import { trackPurchase } from "@/lib/analytics";
 import { formatSize, unitOf } from "@/lib/packs";
 import { deliveryFeeFor, formatKes, FREE_DELIVERY_THRESHOLD } from "@/lib/delivery";
+import { functionErrorMessage } from "@/lib/functionError";
+import { askSafaricom, isValidMpesaPhone, PAYMENT_POLL_MAX_ATTEMPTS, PAYMENT_POLL_MS, shouldAskSafaricom } from "@/lib/mpesa";
 
 // A signed-in shopper's own checkout flow — never worth indexing.
 const CheckoutSEO = () => (
@@ -176,9 +178,19 @@ const Checkout = () => {
         setSubmitting(false); return;
       }
 
-      await supabase.from("order_items").insert(
+      // Prices are re-read from the database as the items are saved (see
+      // migration 0008); the ones sent here are only a starting value.
+      const { error: itemsError } = await supabase.from("order_items").insert(
         orderItemsPayload.map(item => ({ ...item, order_id: order.id }))
       );
+      if (itemsError) {
+        // Stop here: an order without its items can't be paid for
+        // (mpesa-stk-push refuses it). Customers can't delete orders, so the
+        // empty one stays unpaid for the admin to clear.
+        console.error("Order items not saved:", itemsError);
+        toast.error("Some items in your cart are no longer available. Please refresh your cart and try again.");
+        setSubmitting(false); return;
+      }
       newOrderId = order.id;
     } else {
       // Guest checkout — routed through a service-role edge function since
@@ -202,7 +214,9 @@ const Checkout = () => {
       });
 
       if (error || !data?.success || !data?.order_id) {
-        toast.error("Failed to create order. Please try again.");
+        toast.error(error
+          ? await functionErrorMessage(error, "Failed to create order. Please try again.")
+          : "Failed to create order. Please try again.");
         setSubmitting(false); return;
       }
       newOrderId = data.order_id;
@@ -234,19 +248,22 @@ const Checkout = () => {
     // Same normalisation mpesa-stk-push applies server-side — catch an
     // obviously malformed number here with a specific message, instead of
     // letting it reach Daraja and come back as a generic "request failed".
-    const normalised = mpesaPhone.replace(/^(\+?254|0)/, "254").replace(/\s/g, "");
-    if (!/^254\d{9}$/.test(normalised)) {
-      toast.error("Enter a valid Kenyan phone number, e.g. 0712 345 678");
+    if (!isValidMpesaPhone(mpesaPhone)) {
+      toast.error("Enter a valid Safaricom number, e.g. 0712 345 678");
       return;
     }
     setSubmitting(true);
 
+    // The function works out the amount from the order itself; the amount
+    // sent here is ignored.
     const { data, error } = await supabase.functions.invoke("mpesa-stk-push", {
-      body: { phone: mpesaPhone, amount: displayTotal, order_id: orderId, order_type: "standard" },
+      body: { phone: mpesaPhone, order_id: orderId, order_type: "standard" },
     });
 
     if (error || !data?.success) {
-      toast.error("Failed to send payment request. Try again.");
+      toast.error(error
+        ? await functionErrorMessage(error, "Failed to send payment request. Try again.")
+        : data?.error || "Failed to send payment request. Try again.");
       setSubmitting(false); return;
     }
 
@@ -262,10 +279,10 @@ const Checkout = () => {
     if (pollIntervalRef.current) clearInterval(pollIntervalRef.current);
 
     let attempts = 0;
-    const maxAttempts = 20; // poll for ~60s
 
     pollIntervalRef.current = setInterval(async () => {
       attempts++;
+      if (shouldAskSafaricom(attempts)) askSafaricom(orderId, "standard");
 
       // Logged-in orders are read directly (RLS: auth.uid() = user_id).
       // Guest orders have no session to authorize that read, so they go
@@ -314,12 +331,12 @@ const Checkout = () => {
             ? "Payment cancelled. Tap resend to try again."
             : "Payment failed. Tap resend to try again."
         );
-      } else if (attempts >= maxAttempts) {
+      } else if (attempts >= PAYMENT_POLL_MAX_ATTEMPTS) {
         clearInterval(pollIntervalRef.current!);
         pollIntervalRef.current = null;
         toast.error("Payment timeout. If you paid, check your orders in your profile.");
       }
-    }, 3000);
+    }, PAYMENT_POLL_MS);
   };
 
   // AuthContext resolves asynchronously — check its own loading state first,

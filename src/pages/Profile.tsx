@@ -35,6 +35,8 @@ const ProfileSEO = () => (
   <SEO title="My Account" description="Manage your Becof Organic Chemicals account." url="https://www.becoforganicchemicals.com/profile" noindex />
 );
 import { useLoyaltyPoints, KES_PER_POINT_REDEEMED } from "@/hooks/useLoyaltyPoints";
+import { functionErrorMessage } from "@/lib/functionError";
+import { askSafaricom, isValidMpesaPhone, PAYMENT_POLL_MAX_ATTEMPTS, PAYMENT_POLL_MS, shouldAskSafaricom } from "@/lib/mpesa";
 
 // ─── Role badge config ────────────────────────────────────────────────────────
 const roleMeta: Record<string, { label: string; icon: React.ElementType }> = {
@@ -69,10 +71,10 @@ const DepositPayment = ({ order, onPaid }: { order: any; onPaid: () => void }) =
   const poll = () => {
     if (pollRef.current) clearInterval(pollRef.current);
     let attempts = 0;
-    const maxAttempts = 20; // ~60s
 
     pollRef.current = setInterval(async () => {
       attempts++;
+      if (shouldAskSafaricom(attempts)) askSafaricom(order.id, "custom");
       const { data } = await supabase
         .from("custom_orders")
         .select("deposit_paid, payment_status")
@@ -90,13 +92,13 @@ const DepositPayment = ({ order, onPaid }: { order: any; onPaid: () => void }) =
         clearInterval(pollRef.current!);
         pollRef.current = null;
         setStatus("failed");
-      } else if (attempts >= maxAttempts) {
+      } else if (attempts >= PAYMENT_POLL_MAX_ATTEMPTS) {
         clearInterval(pollRef.current!);
         pollRef.current = null;
         toast({ title: "Payment timeout", description: "If you paid, this will update shortly." });
         setStatus("idle");
       }
-    }, 3000);
+    }, PAYMENT_POLL_MS);
   };
 
   const sendRequest = async () => {
@@ -104,13 +106,20 @@ const DepositPayment = ({ order, onPaid }: { order: any; onPaid: () => void }) =
       toast({ title: "Enter your M-Pesa phone number", variant: "destructive" });
       return;
     }
+    if (!isValidMpesaPhone(phone)) {
+      toast({ title: "Enter a valid Safaricom number", description: "For example 0712 345 678.", variant: "destructive" });
+      return;
+    }
     setStatus("sending");
     const { data, error } = await supabase.functions.invoke("mpesa-stk-push", {
-      body: { phone, amount: order.deposit_amount, order_id: order.id, order_type: "custom" },
+      body: { phone, order_id: order.id, order_type: "custom" }, // the amount comes from the order
     });
 
     if (error || !data?.success) {
-      toast({ title: "Failed to send payment request", description: "Please try again.", variant: "destructive" });
+      const description = error
+        ? await functionErrorMessage(error, "Please try again.")
+        : data?.error || "Please try again.";
+      toast({ title: "Failed to send payment request", description, variant: "destructive" });
       setStatus("idle");
       return;
     }
@@ -172,10 +181,10 @@ const RetryPayment = ({ order, onPaid }: { order: any; onPaid: () => void }) => 
   const poll = () => {
     if (pollRef.current) clearInterval(pollRef.current);
     let attempts = 0;
-    const maxAttempts = 20; // ~60s
 
     pollRef.current = setInterval(async () => {
       attempts++;
+      if (shouldAskSafaricom(attempts)) askSafaricom(order.id, "standard");
       const { data } = await supabase
         .from("orders")
         .select("payment_status, mpesa_receipt_number")
@@ -193,13 +202,13 @@ const RetryPayment = ({ order, onPaid }: { order: any; onPaid: () => void }) => 
         clearInterval(pollRef.current!);
         pollRef.current = null;
         setStatus("failed");
-      } else if (attempts >= maxAttempts) {
+      } else if (attempts >= PAYMENT_POLL_MAX_ATTEMPTS) {
         clearInterval(pollRef.current!);
         pollRef.current = null;
         toast({ title: "Payment timeout", description: "If you paid, this will update shortly." });
         setStatus("idle");
       }
-    }, 3000);
+    }, PAYMENT_POLL_MS);
   };
 
   const sendRequest = async () => {
@@ -207,13 +216,20 @@ const RetryPayment = ({ order, onPaid }: { order: any; onPaid: () => void }) => 
       toast({ title: "Enter your M-Pesa phone number", variant: "destructive" });
       return;
     }
+    if (!isValidMpesaPhone(phone)) {
+      toast({ title: "Enter a valid Safaricom number", description: "For example 0712 345 678.", variant: "destructive" });
+      return;
+    }
     setStatus("sending");
     const { data, error } = await supabase.functions.invoke("mpesa-stk-push", {
-      body: { phone, amount: order.total_amount, order_id: order.id, order_type: "standard" },
+      body: { phone, order_id: order.id, order_type: "standard" }, // the amount comes from the order
     });
 
     if (error || !data?.success) {
-      toast({ title: "Failed to send payment request", description: "Please try again.", variant: "destructive" });
+      const description = error
+        ? await functionErrorMessage(error, "Please try again.")
+        : data?.error || "Please try again.";
+      toast({ title: "Failed to send payment request", description, variant: "destructive" });
       setStatus("idle");
       return;
     }
