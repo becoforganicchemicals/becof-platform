@@ -10,6 +10,7 @@ import SEO from "@/components/SEO";
 import PageHeader from "@/components/shared/PageHeader";
 import { trackMetaEvent } from "@/lib/metaPixel";
 import { isValidEmail, trimmedLength } from "@/lib/validation";
+import { functionErrorMessage } from "@/lib/functionError";
 
 const contactDetails = [
   { icon: Phone, label: "Call Us", value: "+254 735 283 397", sub: "Mon–Fri, 8AM–6PM EAT" },
@@ -67,21 +68,32 @@ const Contact = () => {
       message: form.message.trim(),
     };
 
-    // Save first. If the database refuses the message, say so — never show
-    // "sent" for a message that never reached the admin inbox.
-    const { error: saveError } = await supabase.from("contact_messages").insert(clean);
-    if (saveError) {
-      console.error("Contact message not saved:", saveError);
-      setError("Sorry, your message could not be sent. Please try again, or email us at info@becoforganic.com.");
+    const sorry = "Sorry, your message could not be sent. Please try again, or email us at info@becoforganic.com.";
+
+    // send-contact-email saves the message to the admin inbox and then emails
+    // the team, so every email belongs to a saved message. Never show "sent"
+    // for a message that never reached the inbox.
+    const { data, error: fnError } = await supabase.functions.invoke("send-contact-email", { body: clean });
+    const status = (fnError as { context?: { status?: number } } | null)?.context?.status ?? 0;
+    if (fnError && status >= 400 && status < 500) {
+      // The function refused the input: show its reason.
+      console.error("Contact message not saved:", fnError);
+      setError(await functionErrorMessage(fnError, sorry));
       setSubmitting(false);
       return;
     }
-
-    // The message is saved; the notification email is a bonus, so a failure
-    // here must not undo the visitor's success.
-    supabase.functions.invoke("send-contact-email", {
-      body: { ...clean, to: "info@becoforganic.com" },
-    }).catch(err => console.warn("Contact email notification failed:", err));
+    // Function unreachable or failed, or an older deployment that only emails
+    // and does not save: save directly so the message still reaches the inbox.
+    // (The function never fails after saving, so this cannot duplicate.)
+    if (fnError || !data?.saved) {
+      const { error: saveError } = await supabase.from("contact_messages").insert(clean);
+      if (saveError) {
+        console.error("Contact message not saved:", saveError);
+        setError(sorry);
+        setSubmitting(false);
+        return;
+      }
+    }
 
     trackMetaEvent("Lead", { content_name: "Contact form", content_category: form.topic || undefined });
     setSubmitting(false);

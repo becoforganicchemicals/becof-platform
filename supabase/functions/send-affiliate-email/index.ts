@@ -5,9 +5,15 @@
 // there's no account-provisioning step here — just notify the applicant's
 // existing auth.users email, resolved via user_id (the affiliates table has
 // no email column of its own, same as orders resolving guest vs account email).
+//
+// Who may send what: application_received only the applicant themself;
+// application_approved / application_rejected only an admin. Every value put
+// into an email is HTML-escaped.
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { getCaller } from "../_shared/caller.ts";
+import { escapeHtml as h, plainSubject } from "../_shared/html.ts";
 
 const corsHeaders = {
     "Access-Control-Allow-Origin": "*",
@@ -19,36 +25,7 @@ const FROM_EMAIL = "Becof Organic Chemicals Limited <affiliate@becoforganicchemi
 const ADMIN_EMAIL = Deno.env.get("ADMIN_EMAIL") || "admin@becoforganicchemicals.com";
 const SITE_URL = "https://www.becoforganicchemicals.com";
 
-// Every attempt is recorded here so the caller can tell whether an email
-// actually went out, instead of always responding 200 regardless of a
-// missing recipient, a missing API key, or Resend rejecting the request.
 type SendResult = { to: string; ok: boolean; mocked: boolean; error?: string };
-const sendResults: SendResult[] = [];
-
-const sendEmail = async (to: string, subject: string, html: string) => {
-    if (!to) {
-        console.warn("[send-affiliate-email] Skipped — no recipient email:", subject);
-        sendResults.push({ to: "", ok: false, mocked: false, error: "missing recipient email" });
-        return;
-    }
-    if (!RESEND_API_KEY) {
-        console.log("[MOCK EMAIL] To:", to, "Subject:", subject);
-        sendResults.push({ to, ok: false, mocked: true });
-        return;
-    }
-    const res = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${RESEND_API_KEY}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ from: FROM_EMAIL, to, subject, html }),
-    });
-    if (!res.ok) {
-        const body = await res.text().catch(() => "");
-        console.error("[send-affiliate-email] Resend API error", res.status, body);
-        sendResults.push({ to, ok: false, mocked: false, error: `Resend ${res.status}: ${body}` });
-        return;
-    }
-    sendResults.push({ to, ok: true, mocked: false });
-};
 
 const brandHeader = `
   <div style="background:#166534;padding:24px 32px;border-radius:12px 12px 0 0;">
@@ -68,6 +45,37 @@ const brandFooter = `
 serve(async (req) => {
     if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
+    // Per request — a module-level list would carry one request's recipients into the next response.
+    const sendResults: SendResult[] = [];
+    // Every attempt is recorded here so the caller can tell whether an email
+    // actually went out, instead of always responding 200 regardless of a
+    // missing recipient, a missing API key, or Resend rejecting the request.
+
+    const sendEmail = async (to: string, subject: string, html: string) => {
+        if (!to) {
+            console.warn("[send-affiliate-email] Skipped — no recipient email:", subject);
+            sendResults.push({ to: "", ok: false, mocked: false, error: "missing recipient email" });
+            return;
+        }
+        if (!RESEND_API_KEY) {
+            console.log("[MOCK EMAIL] To:", to, "Subject:", subject);
+            sendResults.push({ to, ok: false, mocked: true });
+            return;
+        }
+        const res = await fetch("https://api.resend.com/emails", {
+            method: "POST",
+            headers: { Authorization: `Bearer ${RESEND_API_KEY}`, "Content-Type": "application/json" },
+            body: JSON.stringify({ from: FROM_EMAIL, to, subject: plainSubject(subject), html }),
+        });
+        if (!res.ok) {
+            const body = await res.text().catch(() => "");
+            console.error("[send-affiliate-email] Resend API error", res.status, body);
+            sendResults.push({ to, ok: false, mocked: false, error: `Resend ${res.status}` });
+            return;
+        }
+        sendResults.push({ to, ok: true, mocked: false });
+    };
+
     try {
         const { affiliate_id, type } = await req.json();
 
@@ -82,6 +90,16 @@ serve(async (req) => {
             .eq("id", affiliate_id)
             .single();
         if (!affiliate) throw new Error("Affiliate not found");
+
+        const caller = await getCaller(req);
+        const allowed = type === "application_received"
+            ? caller.isAdmin || caller.userId === affiliate.user_id
+            : caller.isAdmin;
+        if (!allowed) {
+            return new Response(JSON.stringify({ success: false, error: "Not allowed" }), {
+                status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
+            });
+        }
 
         const { data: userData } = await supabase.auth.admin.getUserById(affiliate.user_id);
         const applicantEmail = userData?.user?.email || "";
@@ -102,14 +120,14 @@ serve(async (req) => {
           ${brandHeader}
           <div style="padding:32px;background:#fff;font-family:sans-serif;">
             <h2 style="color:#166534;margin:0 0 8px;">Application Received 📣</h2>
-            <p style="color:#475569;margin:0 0 20px;">Hi ${fullName},</p>
+            <p style="color:#475569;margin:0 0 20px;">Hi ${h(fullName)},</p>
             <p style="color:#475569;margin:0 0 20px;">
               Thank you for applying to become a Becof Organic Chemicals affiliate.
               We've received your application and our team will review it shortly.
             </p>
             <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:16px;margin-bottom:20px;">
-              <p style="margin:0;font-weight:600;color:#166534;">Reference: #${appRef}</p>
-              ${affiliate.business_name ? `<p style="margin:4px 0 0;color:#475569;font-size:14px;">Business: ${affiliate.business_name}</p>` : ""}
+              <p style="margin:0;font-weight:600;color:#166534;">Reference: #${h(appRef)}</p>
+              ${affiliate.business_name ? `<p style="margin:4px 0 0;color:#475569;font-size:14px;">Business: ${h(affiliate.business_name)}</p>` : ""}
             </div>
             <p style="color:#475569;font-size:14px;">
               We typically review applications within 5–10 business days. You'll see your affiliate
@@ -127,12 +145,12 @@ serve(async (req) => {
           <div style="padding:32px;background:#fff;font-family:sans-serif;">
             <h2 style="color:#166534;margin:0 0 16px;">New Affiliate Application</h2>
             <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:16px;margin-bottom:20px;">
-              <p style="margin:0;font-weight:600;color:#166534;">Ref #${appRef}</p>
-              <p style="margin:4px 0 0;color:#475569;font-size:14px;">Name: ${fullName}</p>
-              ${affiliate.business_name ? `<p style="margin:4px 0 0;color:#475569;font-size:14px;">Business: ${affiliate.business_name}</p>` : ""}
-              <p style="margin:4px 0 0;color:#475569;font-size:14px;">Email: ${applicantEmail}</p>
-              <p style="margin:4px 0 0;color:#475569;font-size:14px;">M-Pesa: ${affiliate.mpesa_phone || "N/A"}</p>
-              ${affiliate.application_note ? `<p style="margin:4px 0 0;color:#475569;font-size:14px;">Note: ${affiliate.application_note}</p>` : ""}
+              <p style="margin:0;font-weight:600;color:#166534;">Ref #${h(appRef)}</p>
+              <p style="margin:4px 0 0;color:#475569;font-size:14px;">Name: ${h(fullName)}</p>
+              ${affiliate.business_name ? `<p style="margin:4px 0 0;color:#475569;font-size:14px;">Business: ${h(affiliate.business_name)}</p>` : ""}
+              <p style="margin:4px 0 0;color:#475569;font-size:14px;">Email: ${h(applicantEmail)}</p>
+              <p style="margin:4px 0 0;color:#475569;font-size:14px;">M-Pesa: ${h(affiliate.mpesa_phone || "N/A")}</p>
+              ${affiliate.application_note ? `<p style="margin:4px 0 0;color:#475569;font-size:14px;">Note: ${h(affiliate.application_note)}</p>` : ""}
             </div>
             <a href="${SITE_URL}/admin" style="background:#166534;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:600;font-size:14px;">Review in Admin Dashboard</a>
           </div>
@@ -143,20 +161,20 @@ serve(async (req) => {
 
         // ── Application Approved ──
         if (type === "application_approved") {
-            const link = `${SITE_URL}/?aff=${affiliate.code}`;
+            const link = `${SITE_URL}/?aff=${encodeURIComponent(affiliate.code ?? "")}`;
             await sendEmail(applicantEmail, `🎉 You're Approved – Becof Affiliate Programme`, `
         <div style="max-width:560px;margin:0 auto;border-radius:12px;overflow:hidden;border:1px solid #e2e8f0;">
           ${brandHeader}
           <div style="padding:32px;background:#fff;font-family:sans-serif;">
             <h2 style="color:#166534;margin:0 0 8px;">Congratulations, You're Approved! 🎉</h2>
-            <p style="color:#475569;margin:0 0 20px;">Hi ${fullName},</p>
+            <p style="color:#475569;margin:0 0 20px;">Hi ${h(fullName)},</p>
             <p style="color:#475569;margin:0 0 20px;">
               Your application to become a Becof Organic Chemicals affiliate has been
               <strong style="color:#166534;">approved</strong>. Welcome to the programme!
             </p>
             <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:20px;margin-bottom:24px;">
               <p style="margin:0 0 8px;font-weight:700;color:#166534;font-size:16px;">Your Affiliate Link</p>
-              <p style="margin:0 0 4px;word-break:break-all;color:#475569;font-size:14px;"><a href="${link}" style="color:#16a34a;">${link}</a></p>
+              <p style="margin:0 0 4px;word-break:break-all;color:#475569;font-size:14px;"><a href="${h(link)}" style="color:#16a34a;">${h(link)}</a></p>
               <p style="margin:12px 0 0;color:#475569;font-size:14px;">
                 Commission rate: <strong>${(Number(affiliate.commission_rate) * 100).toFixed(0)}%</strong> on every
                 order that's delivered and paid for.
@@ -178,10 +196,10 @@ serve(async (req) => {
           ${brandHeader}
           <div style="padding:32px;background:#fff;font-family:sans-serif;">
             <h2 style="color:#166534;margin:0 0 8px;">Application Update</h2>
-            <p style="color:#475569;margin:0 0 20px;">Hi ${fullName},</p>
+            <p style="color:#475569;margin:0 0 20px;">Hi ${h(fullName)},</p>
             <p style="color:#475569;margin:0 0 20px;">
               Thank you for your interest in the Becof Organic Chemicals affiliate programme
-              (Ref: <strong>#${appRef}</strong>).
+              (Ref: <strong>#${h(appRef)}</strong>).
             </p>
             <p style="color:#475569;margin:0 0 20px;">
               After review, we're unable to approve your application at this time.
@@ -189,7 +207,7 @@ serve(async (req) => {
             ${affiliate.admin_note ? `
             <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:16px;margin-bottom:20px;">
               <p style="margin:0;font-weight:600;color:#dc2626;font-size:14px;">Note:</p>
-              <p style="margin:4px 0 0;color:#475569;font-size:14px;">${affiliate.admin_note}</p>
+              <p style="margin:4px 0 0;color:#475569;font-size:14px;">${h(affiliate.admin_note)}</p>
             </div>
             ` : ""}
             <p style="color:#475569;font-size:14px;">
@@ -207,14 +225,14 @@ serve(async (req) => {
             success,
             mocked: sendResults.some(r => r.mocked),
             missingRecipient: sendResults.some(r => r.error === "missing recipient email"),
-            results: sendResults,
+            ...(caller.isAdmin ? { results: sendResults } : {}),
         }), {
             headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
 
     } catch (err) {
-        console.error(err);
-        return new Response(JSON.stringify({ error: String(err) }), {
+        console.error("[send-affiliate-email]", err);
+        return new Response(JSON.stringify({ success: false, error: "Email could not be sent" }), {
             status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
     }

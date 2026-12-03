@@ -1,8 +1,19 @@
 // supabase/functions/send-order-email/index.ts
-// Sends transactional emails via Resend
+// Sends transactional emails via Resend.
+//
+// Who may send what (anyone holding the public anon key can call this):
+//   order_placed, custom_order_placed  the person who placed the order, within
+//                                      30 minutes of placing it (guest orders:
+//                                      whoever holds the order id)
+//   payment_received                   our own payment functions, or an admin
+//   order_status_update,
+//   custom_order_ready                 an admin
+// Every value put into an email is HTML-escaped.
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { getCaller, isRecent } from "../_shared/caller.ts";
+import { escapeHtml as h, plainSubject } from "../_shared/html.ts";
 
 const corsHeaders = {
     "Access-Control-Allow-Origin": "*",
@@ -12,38 +23,14 @@ const corsHeaders = {
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const FROM_EMAIL = "Becof Organic Chemicals <orders@becoforganicchemicals.com>";
 const ADMIN_EMAIL = Deno.env.get("ADMIN_EMAIL") || "admin@becoforganicchemicals.com";
+const PLACED_WINDOW_MINUTES = 30;
 
-// Every attempt is recorded here so the caller can tell whether an email
-// actually left the building, instead of the old behaviour of always
-// responding 200 regardless of a missing recipient, a missing API key, or
-// Resend rejecting the request.
 type SendResult = { to: string; ok: boolean; mocked: boolean; error?: string };
-const sendResults: SendResult[] = [];
 
-const sendEmail = async (to: string, subject: string, html: string) => {
-    if (!to) {
-        console.warn("[send-order-email] Skipped — no recipient email:", subject);
-        sendResults.push({ to: "", ok: false, mocked: false, error: "missing recipient email" });
-        return;
-    }
-    if (!RESEND_API_KEY) {
-        console.log("[MOCK EMAIL] To:", to, "Subject:", subject);
-        sendResults.push({ to, ok: false, mocked: true });
-        return;
-    }
-    const res = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${RESEND_API_KEY}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ from: FROM_EMAIL, to, subject, html }),
-    });
-    if (!res.ok) {
-        const body = await res.text().catch(() => "");
-        console.error("[send-order-email] Resend API error", res.status, body);
-        sendResults.push({ to, ok: false, mocked: false, error: `Resend ${res.status}: ${body}` });
-        return;
-    }
-    sendResults.push({ to, ok: true, mocked: false });
-};
+const json = (body: unknown, status = 200) =>
+    new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+
+const kes = (n: unknown) => `KES ${Number(n || 0).toLocaleString()}`;
 
 const brandHeader = `
   <div style="background:#166534;padding:24px 32px;border-radius:12px 12px 0 0;">
@@ -63,8 +50,38 @@ const brandFooter = `
 serve(async (req) => {
     if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
+    // Per request — a module-level list would carry one request's recipients into the next response.
+    const sendResults: SendResult[] = [];
+    const sendEmail = async (to: string, subject: string, html: string) => {
+        if (!to) {
+            console.warn("[send-order-email] Skipped — no recipient email:", subject);
+            sendResults.push({ to: "", ok: false, mocked: false, error: "missing recipient email" });
+            return;
+        }
+        if (!RESEND_API_KEY) {
+            console.log("[MOCK EMAIL] To:", to, "Subject:", subject);
+            sendResults.push({ to, ok: false, mocked: true });
+            return;
+        }
+        const res = await fetch("https://api.resend.com/emails", {
+            method: "POST",
+            headers: { Authorization: `Bearer ${RESEND_API_KEY}`, "Content-Type": "application/json" },
+            body: JSON.stringify({ from: FROM_EMAIL, to, subject: plainSubject(subject), html }),
+        });
+        if (!res.ok) {
+            const body = await res.text().catch(() => "");
+            console.error("[send-order-email] Resend API error", res.status, body);
+            sendResults.push({ to, ok: false, mocked: false, error: `Resend ${res.status}` });
+            return;
+        }
+        sendResults.push({ to, ok: true, mocked: false });
+    };
+
     try {
         const { order_id, order_type = "standard", type, amount, receipt, deposit_amount, status_label } = await req.json();
+        if (!order_id || !type) return json({ success: false, error: "order_id and type are required" }, 400);
+
+        const caller = await getCaller(req);
 
         const supabase = createClient(
             Deno.env.get("SUPABASE_URL")!,
@@ -73,8 +90,16 @@ serve(async (req) => {
 
         // Fetch order + user email
         const table = order_type === "custom" ? "custom_orders" : "orders";
-        const { data: order } = await supabase.from(table).select("*").eq("id", order_id).single();
-        if (!order) throw new Error("Order not found");
+        const { data: order } = await supabase.from(table).select("*").eq("id", order_id).maybeSingle();
+        if (!order) return json({ success: false, error: "Order not found" }, 404);
+
+        // ── Who may send this email? ──
+        const isOwner = !order.user_id || order.user_id === caller.userId;
+        const allowed =
+            type === "order_placed" || type === "custom_order_placed"
+                ? caller.isAdmin || (isOwner && isRecent(order.created_at, PLACED_WINDOW_MINUTES))
+                : caller.isAdmin; // payment_received, order_status_update, custom_order_ready
+        if (!allowed) return json({ success: false, error: "Not allowed" }, 403);
 
         let customerEmail = order.email || "";
         if (!customerEmail && order.user_id) {
@@ -82,7 +107,7 @@ serve(async (req) => {
             customerEmail = userData?.user?.email || "";
         }
 
-        const orderRef = order_id.slice(0, 8).toUpperCase();
+        const orderRef = h(String(order_id).slice(0, 8).toUpperCase());
 
         // ── Email templates by type ──
         // "order_placed" fires the moment the order row is created, before the
@@ -93,17 +118,16 @@ serve(async (req) => {
         // The admin alert still goes out now so unpaid/abandoned checkouts
         // stay visible and can be followed up by phone.
         if (type === "order_placed") {
-            // Notify admins of the new (unpaid) order
-            await sendEmail(ADMIN_EMAIL, `New Order #${orderRef} – KES ${order.total_amount?.toLocaleString()} (unpaid)`, `
+            await sendEmail(ADMIN_EMAIL, `New Order #${String(order_id).slice(0, 8).toUpperCase()} – ${kes(order.total_amount)} (unpaid)`, `
         <div style="max-width:560px;margin:0 auto;border-radius:12px;overflow:hidden;border:1px solid #e2e8f0;">
           ${brandHeader}
           <div style="padding:32px;background:#fff;font-family:sans-serif;">
             <h2 style="color:#166534;margin:0 0 16px;">New Order Received</h2>
             <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:16px;margin-bottom:20px;">
               <p style="margin:0;font-weight:600;color:#166534;">Order #${orderRef}</p>
-              <p style="margin:4px 0 0;color:#475569;font-size:14px;">Amount: KES ${order.total_amount?.toLocaleString()} (delivery: ${order.delivery_fee ? `KES ${order.delivery_fee.toLocaleString()}` : "free"})</p>
-              <p style="margin:4px 0 0;color:#475569;font-size:14px;">Customer: ${order.shipping_address?.full_name}</p>
-              <p style="margin:4px 0 0;color:#475569;font-size:14px;">Phone: ${order.shipping_address?.phone}</p>
+              <p style="margin:4px 0 0;color:#475569;font-size:14px;">Amount: ${h(kes(order.total_amount))} (delivery: ${order.delivery_fee ? h(kes(order.delivery_fee)) : "free"})</p>
+              <p style="margin:4px 0 0;color:#475569;font-size:14px;">Customer: ${h(order.shipping_address?.full_name)}</p>
+              <p style="margin:4px 0 0;color:#475569;font-size:14px;">Phone: ${h(order.shipping_address?.phone)}</p>
               <p style="margin:4px 0 0;color:#b45309;font-size:14px;">Payment: awaiting M-Pesa — customer's first email goes out once payment is confirmed</p>
             </div>
             <a href="https://www.becoforganicchemicals.com/admin" style="background:#166534;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:600;font-size:14px;">View in Admin Dashboard</a>
@@ -114,19 +138,21 @@ serve(async (req) => {
         }
 
         if (type === "payment_received") {
-            await sendEmail(customerEmail, `Payment Confirmed – #${orderRef} | Becof Organic Chemicals`, `
+            const paid = amount ?? (order_type === "custom" ? order.deposit_amount : order.total_amount);
+            const receiptNo = receipt || order.mpesa_receipt_number || "";
+            await sendEmail(customerEmail, `Payment Confirmed – #${String(order_id).slice(0, 8).toUpperCase()} | Becof Organic Chemicals`, `
         <div style="max-width:560px;margin:0 auto;border-radius:12px;overflow:hidden;border:1px solid #e2e8f0;">
           ${brandHeader}
           <div style="padding:32px;background:#fff;font-family:sans-serif;">
             <h2 style="color:#166534;margin:0 0 8px;">Payment Confirmed ✓</h2>
             <p style="color:#475569;margin:0 0 20px;">Your M-Pesa payment has been received successfully.</p>
             <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:16px;margin-bottom:20px;">
-              ${receipt ? `<p style="margin:0;font-weight:600;color:#166534;">Receipt: ${receipt}</p>` : ""}
-              <p style="margin:${receipt ? "4px 0 0" : "0"};color:#475569;font-size:14px;">Amount Paid: KES ${Number(amount).toLocaleString()}</p>
+              ${receiptNo ? `<p style="margin:0;font-weight:600;color:#166534;">Receipt: ${h(receiptNo)}</p>` : ""}
+              <p style="margin:${receiptNo ? "4px 0 0" : "0"};color:#475569;font-size:14px;">Amount Paid: ${h(kes(paid))}</p>
               <p style="margin:4px 0 0;color:#475569;font-size:14px;">Order #${orderRef}</p>
             </div>
             <p style="color:#475569;font-size:14px;">
-              We will process your order and notify you when it's dispatched. 
+              We will process your order and notify you when it's dispatched.
               For any queries, contact us at support@becoforganicchemicals.com
             </p>
           </div>
@@ -136,14 +162,14 @@ serve(async (req) => {
         }
 
         if (type === "order_status_update") {
-            await sendEmail(customerEmail, `Order Update – #${orderRef} | Becof Organic Chemicals`, `
+            await sendEmail(customerEmail, `Order Update – #${String(order_id).slice(0, 8).toUpperCase()} | Becof Organic Chemicals`, `
         <div style="max-width:560px;margin:0 auto;border-radius:12px;overflow:hidden;border:1px solid #e2e8f0;">
           ${brandHeader}
           <div style="padding:32px;background:#fff;font-family:sans-serif;">
             <h2 style="color:#166534;margin:0 0 8px;">Order Update</h2>
             <p style="color:#475569;margin:0 0 20px;">Your order #${orderRef} has been updated.</p>
             <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:16px;margin-bottom:20px;">
-              <p style="margin:0;font-weight:600;color:#166534;">New Status: ${status_label}</p>
+              <p style="margin:0;font-weight:600;color:#166534;">New Status: ${h(status_label)}</p>
               <p style="margin:4px 0 0;color:#475569;font-size:14px;">Order #${orderRef}</p>
             </div>
             <a href="https://www.becoforganicchemicals.com/profile" style="background:#166534;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:600;font-size:14px;">View My Orders</a>
@@ -154,24 +180,24 @@ serve(async (req) => {
         }
 
         if (type === "custom_order_placed") {
-            await sendEmail(customerEmail || order.email, `Custom Order Received – #${orderRef} | Becof Organic Chemicals`, `
+            await sendEmail(customerEmail || order.email, `Custom Order Received – #${String(order_id).slice(0, 8).toUpperCase()} | Becof Organic Chemicals`, `
         <div style="max-width:560px;margin:0 auto;border-radius:12px;overflow:hidden;border:1px solid #e2e8f0;">
           ${brandHeader}
           <div style="padding:32px;background:#fff;font-family:sans-serif;">
             <h2 style="color:#166534;margin:0 0 8px;">Custom Order Received 🌱</h2>
-            <p style="color:#475569;margin:0 0 20px;">Hi ${order.full_name},</p>
+            <p style="color:#475569;margin:0 0 20px;">Hi ${h(order.full_name)},</p>
             <p style="color:#475569;margin:0 0 20px;">
-              We've received your custom order request for <strong>${order.product_name}</strong>. 
+              We've received your custom order request for <strong>${h(order.product_name)}</strong>.
               Our team will review it and get back to you shortly.
             </p>
             <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:16px;margin-bottom:20px;">
               <p style="margin:0;font-weight:600;color:#166534;">Reference #${orderRef}</p>
-              <p style="margin:4px 0 0;color:#475569;font-size:14px;">Product: ${order.product_name}</p>
-              <p style="margin:4px 0 0;color:#475569;font-size:14px;">Quantity: ${order.quantity} ${order.unit || ""}</p>
-              <p style="margin:4px 0 0;color:#475569;font-size:14px;">Delivery to: ${order.delivery_address}, ${order.city}</p>
+              <p style="margin:4px 0 0;color:#475569;font-size:14px;">Product: ${h(order.product_name)}</p>
+              <p style="margin:4px 0 0;color:#475569;font-size:14px;">Quantity: ${h(order.quantity)} ${h(order.unit || "")}</p>
+              <p style="margin:4px 0 0;color:#475569;font-size:14px;">Delivery to: ${h(order.delivery_address)}, ${h(order.city)}</p>
             </div>
             <p style="color:#475569;font-size:14px;">
-              <strong>Next steps:</strong> Our sales team will contact you on <strong>${order.phone}</strong> 
+              <strong>Next steps:</strong> Our sales team will contact you on <strong>${h(order.phone)}</strong>
               to discuss availability, pricing, delivery fees, and deposit amount.
             </p>
           </div>
@@ -180,7 +206,7 @@ serve(async (req) => {
       `);
 
             // Notify admins of new custom order
-            await sendEmail(ADMIN_EMAIL, `New Custom Order #${orderRef} – ${order.product_name}`, `
+            await sendEmail(ADMIN_EMAIL, `New Custom Order #${String(order_id).slice(0, 8).toUpperCase()} – ${String(order.product_name ?? "").slice(0, 80)}`, `
         <div style="max-width:560px;margin:0 auto;border-radius:12px;overflow:hidden;border:1px solid #e2e8f0;">
           ${brandHeader}
           <div style="padding:32px;background:#fff;font-family:sans-serif;">
@@ -190,13 +216,13 @@ serve(async (req) => {
             </div>
             <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:16px;margin-bottom:20px;">
               <p style="margin:0;font-weight:600;color:#166534;">Reference #${orderRef}</p>
-              <p style="margin:4px 0 0;color:#475569;font-size:14px;">Product: ${order.product_name}</p>
-              <p style="margin:4px 0 0;color:#475569;font-size:14px;">Qty: ${order.quantity} ${order.unit || ""}</p>
-              <p style="margin:4px 0 0;color:#475569;font-size:14px;">Customer: ${order.full_name}</p>
-              <p style="margin:4px 0 0;color:#475569;font-size:14px;">Phone: ${order.phone}</p>
-              <p style="margin:4px 0 0;color:#475569;font-size:14px;">Email: ${order.email || "N/A"}</p>
-              <p style="margin:4px 0 0;color:#475569;font-size:14px;">Delivery: ${order.delivery_address}, ${order.city}</p>
-              ${order.notes ? `<p style="margin:4px 0 0;color:#475569;font-size:14px;">Notes: ${order.notes}</p>` : ""}
+              <p style="margin:4px 0 0;color:#475569;font-size:14px;">Product: ${h(order.product_name)}</p>
+              <p style="margin:4px 0 0;color:#475569;font-size:14px;">Qty: ${h(order.quantity)} ${h(order.unit || "")}</p>
+              <p style="margin:4px 0 0;color:#475569;font-size:14px;">Customer: ${h(order.full_name)}</p>
+              <p style="margin:4px 0 0;color:#475569;font-size:14px;">Phone: ${h(order.phone)}</p>
+              <p style="margin:4px 0 0;color:#475569;font-size:14px;">Email: ${h(order.email || "N/A")}</p>
+              <p style="margin:4px 0 0;color:#475569;font-size:14px;">Delivery: ${h(order.delivery_address)}, ${h(order.city)}</p>
+              ${order.notes ? `<p style="margin:4px 0 0;color:#475569;font-size:14px;white-space:pre-line;">Notes: ${h(order.notes)}</p>` : ""}
             </div>
             <a href="https://www.becoforganicchemicals.com/admin" style="background:#166534;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:600;font-size:14px;">Review in Admin Dashboard</a>
           </div>
@@ -206,22 +232,22 @@ serve(async (req) => {
         }
 
         if (type === "custom_order_ready") {
-            await sendEmail(customerEmail || order.email, `Your Custom Order is Ready – #${orderRef} | Becof Organic Chemicals`, `
+            await sendEmail(customerEmail || order.email, `Your Custom Order is Ready – #${String(order_id).slice(0, 8).toUpperCase()} | Becof Organic Chemicals`, `
         <div style="max-width:560px;margin:0 auto;border-radius:12px;overflow:hidden;border:1px solid #e2e8f0;">
           ${brandHeader}
           <div style="padding:32px;background:#fff;font-family:sans-serif;">
             <h2 style="color:#166534;margin:0 0 8px;">Your Order is Ready! 🎉</h2>
-            <p style="color:#475569;margin:0 0 20px;">Hi ${order.full_name},</p>
+            <p style="color:#475569;margin:0 0 20px;">Hi ${h(order.full_name)},</p>
             <p style="color:#475569;margin:0 0 20px;">
-              Great news! Your custom order for <strong>${order.product_name}</strong> is ready.
+              Great news! Your custom order for <strong>${h(order.product_name)}</strong> is ready.
             </p>
             <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:16px;margin-bottom:20px;">
-              <p style="margin:0;font-weight:600;color:#166534;">Deposit Required: KES ${Number(deposit_amount || order.deposit_amount).toLocaleString()}</p>
+              <p style="margin:0;font-weight:600;color:#166534;">Deposit Required: ${h(kes(deposit_amount || order.deposit_amount))}</p>
               <p style="margin:4px 0 0;color:#475569;font-size:14px;">Order #${orderRef}</p>
-              <p style="margin:4px 0 0;color:#475569;font-size:14px;">Product: ${order.product_name}</p>
+              <p style="margin:4px 0 0;color:#475569;font-size:14px;">Product: ${h(order.product_name)}</p>
             </div>
             <p style="color:#475569;font-size:14px;margin-bottom:20px;">
-              Please log in to your account to pay the deposit and confirm your order. 
+              Please log in to your account to pay the deposit and confirm your order.
               Our sales team may also call you to arrange delivery details.
             </p>
             <a href="https://www.becoforganicchemicals.com/profile" style="background:#166534;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:600;font-size:14px;">Pay Deposit Now</a>
@@ -235,20 +261,16 @@ serve(async (req) => {
         // If RESEND_API_KEY isn't configured, or Resend rejected every send,
         // or there was no recipient to send to at all, this is false — the
         // caller can then tell the admin the update saved but the email didn't go out.
-        const success = sendResults.some(r => r.ok);
-        return new Response(JSON.stringify({
-            success,
+        return json({
+            success: sendResults.some(r => r.ok),
             mocked: sendResults.some(r => r.mocked),
             missingRecipient: sendResults.some(r => r.error === "missing recipient email"),
-            results: sendResults,
-        }), {
-            headers: { ...corsHeaders, "Content-Type": "application/json" },
+            // Recipient addresses are shown to admins only.
+            ...(caller.isAdmin ? { results: sendResults } : {}),
         });
 
     } catch (err) {
-        console.error(err);
-        return new Response(JSON.stringify({ error: String(err) }), {
-            status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
+        console.error("[send-order-email]", err);
+        return json({ success: false, error: "Email could not be sent" }, 500);
     }
 });

@@ -10,6 +10,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
+import { generateTempPassword } from "@/lib/password";
+import { functionErrorMessage } from "@/lib/functionError";
 import {
     Users, Building2, ChevronDown, ChevronUp, Search, RefreshCw,
     CheckCircle, XCircle, Clock, Eye, Mail, Plus, Pencil, Trash2,
@@ -132,7 +134,7 @@ const AdminPartners = () => {
         setNewStatus(app.status);
         setAdminNotes(app.admin_notes || "");
         setRejectionReason(app.rejection_reason || "");
-        setTempPassword(`Becof@${Math.random().toString(36).slice(2, 8).toUpperCase()}`);
+        setTempPassword(generateTempPassword());
         setReviewDialog(true);
     };
 
@@ -171,7 +173,7 @@ const AdminPartners = () => {
             : newStatus === "rejected" ? "application_rejected"
                 : "application_reviewing";
 
-        const { data: emailResult } = await supabase.functions.invoke("send-partner-email", {
+        const { data: emailResult, error: emailError } = await supabase.functions.invoke("send-partner-email", {
             body: {
                 application_id: selectedApp.id,
                 type: emailType,
@@ -187,7 +189,8 @@ const AdminPartners = () => {
         } else {
             toast({
                 title: `Application ${newStatus}, but email failed to send`,
-                description: emailResult?.mocked ? "RESEND_API_KEY isn't configured yet." : "Check the send-partner-email function logs.",
+                description: emailResult?.mocked ? "RESEND_API_KEY isn't configured yet."
+                    : await functionErrorMessage(emailError, "Check the send-partner-email function logs."),
                 variant: "destructive",
             });
         }
@@ -203,8 +206,8 @@ const AdminPartners = () => {
             toast({ title: "Account not yet created", description: "Approve the application first before resending credentials.", variant: "destructive" });
             return;
         }
-        const newTemp = `Becof@${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
-        const { data: emailResult } = await supabase.functions.invoke("send-partner-email", {
+        const newTemp = generateTempPassword();
+        const { data: emailResult, error: emailError } = await supabase.functions.invoke("send-partner-email", {
             body: { application_id: app.id, type: "resend_credentials", temp_password: newTemp },
         });
         if (emailResult?.success) {
@@ -212,7 +215,8 @@ const AdminPartners = () => {
         } else {
             toast({
                 title: "Credentials reset, but email failed to send",
-                description: emailResult?.mocked ? "RESEND_API_KEY isn't configured yet." : "Check the send-partner-email function logs.",
+                description: emailResult?.mocked ? "RESEND_API_KEY isn't configured yet."
+                    : await functionErrorMessage(emailError, "Check the send-partner-email function logs."),
                 variant: "destructive",
             });
         }
