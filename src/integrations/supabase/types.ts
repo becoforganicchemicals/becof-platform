@@ -27,6 +27,7 @@ export type Database = {
           target_id: string | null
           target_table: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           admin_email: string
@@ -63,6 +64,7 @@ export type Database = {
           title: string
           type: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -95,6 +97,7 @@ export type Database = {
           payout_id: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           affiliate_id: string
           commission_amount: number
@@ -154,6 +157,7 @@ export type Database = {
           requested_at: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           admin_note?: string | null
           affiliate_id: string
@@ -205,6 +209,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           admin_note?: string | null
           application_note?: string | null
@@ -252,6 +257,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           cover_letter?: string | null
           created_at?: string
@@ -296,6 +302,7 @@ export type Database = {
           user_id: string
           variant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -342,6 +349,7 @@ export type Database = {
           parent_id: string | null
           slug: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -384,6 +392,7 @@ export type Database = {
           replied: boolean | null
           topic: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           email: string
@@ -421,6 +430,7 @@ export type Database = {
           max_uses: number | null
           min_order_amount: number | null
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -473,6 +483,7 @@ export type Database = {
           updated_at: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           admin_notes?: string | null
           city: string
@@ -555,6 +566,7 @@ export type Database = {
           user_id: string | null
           years_in_business: number | null
         }
+        ComputedFields: never
         Insert: {
           admin_notes?: string | null
           applicant_type: string
@@ -626,6 +638,7 @@ export type Database = {
           updated_at: string | null
           year: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           description?: string | null
@@ -657,6 +670,7 @@ export type Database = {
           name: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           awarded_date: string
           created_at?: string | null
@@ -685,6 +699,7 @@ export type Database = {
           updated_at: string | null
           value: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           icon?: string
@@ -718,6 +733,7 @@ export type Database = {
           type: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           department?: string | null
@@ -761,6 +777,7 @@ export type Database = {
           title: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           author?: string | null
           category_id?: string | null
@@ -812,6 +829,7 @@ export type Database = {
           slug: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           description?: string | null
@@ -843,6 +861,7 @@ export type Database = {
           type: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -896,6 +915,7 @@ export type Database = {
           unit_price: number
           variant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           id?: string
           order_id: string
@@ -953,6 +973,7 @@ export type Database = {
           type: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -1003,6 +1024,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           affiliate_id?: string | null
           coupon_id?: string | null
@@ -1099,6 +1121,7 @@ export type Database = {
           updated_at: string | null
           website: string | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           application_id?: string | null
@@ -1165,6 +1188,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           category: string
           created_at?: string
@@ -1193,6 +1217,7 @@ export type Database = {
           rating: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           comment?: string | null
           created_at?: string
@@ -1244,6 +1269,7 @@ export type Database = {
           sku: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1302,6 +1328,7 @@ export type Database = {
           updated_at: string
           usage_instructions: string | null
         }
+        ComputedFields: never
         Insert: {
           average_rating?: number | null
           category_id?: string | null
@@ -1383,6 +1410,7 @@ export type Database = {
           user_id: string
           years_in_business: number | null
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           bio?: string | null
@@ -1443,6 +1471,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           author_location?: string | null
           author_name: string
@@ -1497,6 +1526,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           granted?: boolean
@@ -1532,6 +1562,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1553,6 +1584,7 @@ export type Database = {
           product_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1600,9 +1632,12 @@ export type Database = {
         }
         Returns: boolean
       }
-      is_admin_or_super: { Args: never; Returns: boolean }
-      is_admin_or_super_admin: { Args: never; Returns: boolean }
-      is_super_admin: { Args: never; Returns: boolean }
+      is_admin_or_super: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_admin_or_super_admin: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      is_super_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_user_active: { Args: { _user_id: string }; Returns: boolean }
       lookup_application_status: {
         Args: { _email: string }
