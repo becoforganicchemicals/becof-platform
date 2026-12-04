@@ -153,9 +153,12 @@ serve(async (req) => {
             }
 
             if (wonTheRace) {
-                await supabase.functions.invoke("send-order-email", {
+                const { data: emailResult, error: emailError } = await supabase.functions.invoke("send-order-email", {
                     body: { order_id, order_type: isCustom ? "custom" : "standard", type: "payment_received", amount },
                 });
+                if (emailError || !emailResult?.success) {
+                    console.error("mpesa-stk-query: payment email not sent", emailError?.message ?? emailResult);
+                }
             }
 
             return new Response(JSON.stringify({

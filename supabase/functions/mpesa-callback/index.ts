@@ -186,9 +186,12 @@ serve(async (req) => {
             }
 
             if (wonTheRace) {
-                await supabase.functions.invoke("send-order-email", {
+                const { data: emailResult, error: emailError } = await supabase.functions.invoke("send-order-email", {
                     body: { order_id: order.id, order_type: orderType, type: "payment_received", amount, receipt },
                 });
+                if (emailError || !emailResult?.success) {
+                    console.error("mpesa-callback: payment email not sent", emailError?.message ?? emailResult);
+                }
             }
         } else {
             // Never downgrade an order that is already paid.

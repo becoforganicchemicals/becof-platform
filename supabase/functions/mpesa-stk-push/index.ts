@@ -156,9 +156,12 @@ serve(async (req) => {
                         message: `Payment of KES ${amount} received. Receipt: ${mockReceipt}`,
                     });
                 }
-                await supabase.functions.invoke("send-order-email", {
+                const { data: emailResult, error: emailError } = await supabase.functions.invoke("send-order-email", {
                     body: { order_id, order_type, type: "payment_received", amount, receipt: mockReceipt },
                 });
+                if (emailError || !emailResult?.success) {
+                    console.error("mpesa-stk-push: payment email not sent", emailError?.message ?? emailResult);
+                }
             };
             // @ts-ignore Deno runtime
             if (typeof EdgeRuntime !== "undefined") EdgeRuntime.waitUntil(confirmAsync());

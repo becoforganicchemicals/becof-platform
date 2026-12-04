@@ -20,6 +20,14 @@ export const getCaller = async (req: Request): Promise<Caller> => {
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
   if (serviceKey && token === serviceKey) return { userId: null, isAdmin: true, isService: true };
 
+  // Another of our functions may reach us with a service-role token that is
+  // not the exact key string (the platform can pass it on in another form).
+  // The role claim alone proves nothing, so confirm it with the Auth admin
+  // API, which accepts only a genuine, correctly signed service-role token.
+  if (jwtRole(token) === "service_role" && await isGenuineServiceToken(token)) {
+    return { userId: null, isAdmin: true, isService: true };
+  }
+
   const client = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
     global: { headers: { Authorization: `Bearer ${token}` } },
     auth: { persistSession: false, autoRefreshToken: false },
@@ -29,6 +37,31 @@ export const getCaller = async (req: Request): Promise<Caller> => {
 
   const { data: isAdmin } = await client.rpc("is_admin_or_super");
   return { userId: data.user.id, isAdmin: isAdmin === true, isService: false };
+};
+
+/** The role claim of a JWT, read without checking its signature (callers must verify). */
+export const jwtRole = (token: string): string | null => {
+  const part = token.split(".")[1];
+  if (!part) return null;
+  try {
+    const b64 = part.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(part.length / 4) * 4, "=");
+    const role = JSON.parse(atob(b64))?.role;
+    return typeof role === "string" ? role : null;
+  } catch {
+    return null;
+  }
+};
+
+const isGenuineServiceToken = async (token: string): Promise<boolean> => {
+  try {
+    const res = await fetch(`${Deno.env.get("SUPABASE_URL")}/auth/v1/admin/users?page=1&per_page=1`, {
+      headers: { Authorization: `Bearer ${token}`, apikey: Deno.env.get("SUPABASE_ANON_KEY") ?? "" },
+    });
+    await res.body?.cancel();
+    return res.ok;
+  } catch {
+    return false;
+  }
 };
 
 /** True when the row was created within the last `minutes` minutes. */
