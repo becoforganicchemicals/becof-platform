@@ -103,6 +103,13 @@ const Checkout = () => {
 
   const removeCoupon = () => { setDiscount(0); setAppliedCoupon(null); setCouponCode(""); };
 
+  // A fixed-amount coupon can't take off more than the products cost (it
+  // never covers delivery). Say how much of it goes unused, so a big coupon on
+  // a small order doesn't look broken.
+  const couponUnused = appliedCoupon && appliedCoupon.discount_type !== "percentage"
+    ? Math.max(0, Number(appliedCoupon.discount_value || 0) - discount)
+    : 0;
+
   // Clear polling interval on unmount to prevent memory leaks
   useEffect(() => {
     return () => {
@@ -601,9 +608,17 @@ const Checkout = () => {
                   <Button type="button" variant="outline" onClick={applyCoupon} disabled={applyingCoupon}>Apply</Button>
                 </div>
               ) : (
-                <div className="flex items-center justify-between bg-primary/10 p-2 rounded-lg text-sm">
-                  <span className="font-medium text-primary">{appliedCoupon.code} applied</span>
-                  <Button type="button" variant="ghost" size="sm" onClick={removeCoupon}>Remove</Button>
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between bg-primary/10 p-2 rounded-lg text-sm">
+                    <span className="font-medium text-primary">{appliedCoupon.code} applied</span>
+                    <Button type="button" variant="ghost" size="sm" onClick={removeCoupon}>Remove</Button>
+                  </div>
+                  {couponUnused > 0 && (
+                    <p className="text-xs text-muted-foreground">
+                      {appliedCoupon.code} is worth KES {Number(appliedCoupon.discount_value).toLocaleString()}, but coupons
+                      only cover products, not delivery, so KES {couponUnused.toLocaleString()} of it is unused on this order.
+                    </p>
+                  )}
                 </div>
               )}
 
