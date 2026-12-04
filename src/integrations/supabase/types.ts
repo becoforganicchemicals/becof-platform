@@ -543,6 +543,7 @@ export type Database = {
           business_name: string | null
           business_reg_cert_url: string | null
           business_reg_number: string | null
+          confirmation_sent_at: string | null
           county: string
           created_at: string | null
           email: string
@@ -573,6 +574,7 @@ export type Database = {
           business_name?: string | null
           business_reg_cert_url?: string | null
           business_reg_number?: string | null
+          confirmation_sent_at?: string | null
           county: string
           created_at?: string | null
           email: string
@@ -602,6 +604,7 @@ export type Database = {
           business_name?: string | null
           business_reg_cert_url?: string | null
           business_reg_number?: string | null
+          confirmation_sent_at?: string | null
           county?: string
           created_at?: string | null
           email?: string
@@ -1634,6 +1637,10 @@ export type Database = {
       }
       is_admin_or_super: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_admin_or_super_admin: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      is_privileged_request: {
         Args: Record<PropertyKey, never>
         Returns: boolean
       }

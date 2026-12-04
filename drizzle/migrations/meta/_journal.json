@@ -64,6 +64,13 @@
       "when": 1796257137466,
       "tag": "0008_lock_down_roles_orders_and_prices",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796356662053,
+      "tag": "0009_lock_down_roles_orders_and_prices",
+      "breakpoints": true
     }
   ]
 }
