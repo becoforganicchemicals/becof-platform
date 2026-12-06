@@ -35,8 +35,9 @@ const FeaturedPartners = () => {
 
   if (partners.length === 0) return null;
 
+  // Follows Shop by Crop on the same background: no top padding (see CLAUDE.md).
   return (
-    <section className="py-12 md:py-16">
+    <section className="pb-12 md:pb-16">
       <div className="container">
         <motion.div
           initial={{ opacity: 0, y: 20 }}

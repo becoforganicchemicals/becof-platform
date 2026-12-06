@@ -2,7 +2,6 @@ import Layout from "@/components/layout/Layout";
 import HeroSection from "@/components/home/HeroSection";
 import WhatWeDo from "@/components/home/WhatWeDo";
 import FeaturedProducts from "@/components/home/FeaturedProducts";
-import PlatformHighlights from "@/components/home/PlatformHighlights";
 import FeaturedPartners from "@/components/home/FeaturedPartners";
 import FinalCTA from "@/components/home/FinalCTA";
 import ShopByCrop from "@/components/home/ShopByCrop";
@@ -21,7 +20,6 @@ const Index = () => (
     <WhatWeDo />
     <FeaturedProducts />
     <ShopByCrop />
-    <PlatformHighlights />
     <FeaturedPartners />
     <FinalCTA />
   </Layout>
