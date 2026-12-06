@@ -12,6 +12,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCaller } from "../_shared/caller.ts";
 import { darajaPassword, darajaTimestamp, getDarajaToken } from "../_shared/daraja.ts";
 import { expectedOrderTotal, pointsBalanceOf, TOTAL_TOLERANCE_KES, type CouponRow } from "../_shared/pricing.ts";
+import { tierUnitPrice } from "../_shared/tiers.ts";
 
 const MOCK_MODE = false; // ← LIVE: real Daraja production API, real charges
 
@@ -43,7 +44,7 @@ const priceStandardOrder = async (supabase: Supabase, order: Record<string, any>
     const productIds = [...new Set(items.map((i: any) => i.product_id))];
     const [{ data: variants }, { data: products }] = await Promise.all([
         variantIds.length
-            ? supabase.from("product_variants").select("id, product_id, price").in("id", variantIds)
+            ? supabase.from("product_variants").select("id, product_id, price, variant_price_tiers (min_quantity, unit_price)").in("id", variantIds)
             : Promise.resolve({ data: [] as any[] }),
         supabase.from("products").select("id, price").in("id", productIds),
     ]);
@@ -58,7 +59,8 @@ const priceStandardOrder = async (supabase: Supabase, order: Record<string, any>
             // The pack must belong to the product on the line, or a cheap pack of
             // one product could be used to price another.
             if (!v || v.product_id !== item.product_id) return { error: "A pack size on this order no longer exists." };
-            unitPrice = Number(v.price);
+            // Bulk price tier for this many packs (same rule as the order_items trigger).
+            unitPrice = tierUnitPrice(Number(v.price), v.variant_price_tiers, quantity);
         } else {
             // Lines from before pack sizes existed: the product's listed price (CartContext legacyPack).
             const p = (products ?? []).find((x: any) => x.id === item.product_id) as { price: number } | undefined;

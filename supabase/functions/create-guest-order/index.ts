@@ -21,6 +21,7 @@
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { tierUnitPrice } from "../_shared/tiers.ts";
 
 const corsHeaders = {
     "Access-Control-Allow-Origin": "*",
@@ -67,14 +68,15 @@ serve(async (req) => {
         const productIds = [...new Set(items.map((i: any) => i.product_id))];
         const [{ data: variants }, { data: products }] = await Promise.all([
             variantIds.length
-                ? supabase.from("product_variants").select("id, product_id, price").in("id", variantIds)
+                ? supabase.from("product_variants").select("id, product_id, price, variant_price_tiers (min_quantity, unit_price)").in("id", variantIds)
                 : Promise.resolve({ data: [] as any[] }),
             supabase.from("products").select("id, price").in("id", productIds),
         ]);
         const unitPriceOf = (item: any): number | null => {
             if (item.variant_id) {
                 const v = (variants ?? []).find((x: any) => x.id === item.variant_id);
-                return v && v.product_id === item.product_id ? Number(v.price) : null;
+                // Bulk price tier for this many packs (same rule as the order_items trigger).
+                return v && v.product_id === item.product_id ? tierUnitPrice(Number(v.price), v.variant_price_tiers, Number(item.quantity)) : null;
             }
             const p = (products ?? []).find((x: any) => x.id === item.product_id) as { price: number } | undefined;
             return p ? Number(p.price) : null;
