@@ -1,5 +1,6 @@
 # Task roadmap
 
-- [x] Apply the exact SQL from the existing 0008 migration through the managed migration action; leave the existing 0008 SQL untouched.
-- [x] Deploy the 11 edge functions named in the supplied deployment notes and report each result.
-- [x] Run and report the five supplied read-only verification queries.
+- [ ] Confirm whether required compatibility adjustments are allowed; current SQL inserts into storage.buckets, omits table grants, and references auth.users directly.
+- [ ] Apply the approved schema changes and create the private marketing-assets bucket.
+- [ ] Deploy the seven requested edge functions.
+- [ ] Verify all five tables and the bucket exist.
