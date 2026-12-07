@@ -1,6 +1,6 @@
 # Task roadmap
 
-- [ ] Confirm whether required compatibility adjustments are allowed; current SQL inserts into storage.buckets, omits table grants, and references auth.users directly.
-- [ ] Apply the approved schema changes and create the private marketing-assets bucket.
+- [x] Confirm the three authorized compatibility adjustments: private bucket via Storage, table grants, and no auth.users foreign keys.
+- [ ] Create the private marketing-assets bucket and apply migration 0010 with only those adjustments.
 - [ ] Deploy the seven requested edge functions.
 - [ ] Verify all five tables and the bucket exist.

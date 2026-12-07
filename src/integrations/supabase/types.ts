@@ -630,6 +630,45 @@ export type Database = {
         }
         Relationships: []
       }
+      distributor_stock: {
+        Row: {
+          created_at: string
+          id: string
+          quantity: number
+          reorder_level: number
+          updated_at: string
+          user_id: string
+          variant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          quantity?: number
+          reorder_level?: number
+          updated_at?: string
+          user_id: string
+          variant_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          quantity?: number
+          reorder_level?: number
+          updated_at?: string
+          user_id?: string
+          variant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "distributor_stock_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "product_variants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       esg_reports: {
         Row: {
           created_at: string | null
@@ -906,6 +945,52 @@ export type Database = {
           },
         ]
       }
+      marketing_assets: {
+        Row: {
+          category: string
+          created_at: string
+          created_by: string | null
+          description: string | null
+          file_name: string
+          file_path: string
+          id: string
+          mime_type: string | null
+          published: boolean
+          size_bytes: number | null
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          category?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          file_name: string
+          file_path: string
+          id?: string
+          mime_type?: string | null
+          published?: boolean
+          size_bytes?: number | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          file_name?: string
+          file_path?: string
+          id?: string
+          mime_type?: string | null
+          published?: boolean
+          size_bytes?: number | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       order_items: {
         Row: {
           id: string
@@ -1113,7 +1198,9 @@ export type Database = {
           featured: boolean | null
           id: string
           instagram_url: string | null
+          latitude: number | null
           logo_url: string | null
+          longitude: number | null
           partner_type: string | null
           phone: string | null
           products: string[] | null
@@ -1138,7 +1225,9 @@ export type Database = {
           featured?: boolean | null
           id?: string
           instagram_url?: string | null
+          latitude?: number | null
           logo_url?: string | null
+          longitude?: number | null
           partner_type?: string | null
           phone?: string | null
           products?: string[] | null
@@ -1162,7 +1251,9 @@ export type Database = {
           featured?: boolean | null
           id?: string
           instagram_url?: string | null
+          latitude?: number | null
           logo_url?: string | null
+          longitude?: number | null
           partner_type?: string | null
           phone?: string | null
           products?: string[] | null
@@ -1207,6 +1298,57 @@ export type Database = {
           name?: string
         }
         Relationships: []
+      }
+      product_questions: {
+        Row: {
+          answer: string | null
+          answered_at: string | null
+          answered_by: string | null
+          author_name: string
+          created_at: string
+          id: string
+          product_id: string
+          question: string
+          status: string
+          updated_at: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          answer?: string | null
+          answered_at?: string | null
+          answered_by?: string | null
+          author_name: string
+          created_at?: string
+          id?: string
+          product_id: string
+          question: string
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          answer?: string | null
+          answered_at?: string | null
+          answered_by?: string | null
+          author_name?: string
+          created_at?: string
+          id?: string
+          product_id?: string
+          question?: string
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_questions_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       product_reviews: {
         Row: {
@@ -1456,6 +1598,46 @@ export type Database = {
         }
         Relationships: []
       }
+      saved_addresses: {
+        Row: {
+          address: string
+          city: string
+          created_at: string
+          full_name: string
+          id: string
+          is_default: boolean
+          label: string
+          phone: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          address: string
+          city: string
+          created_at?: string
+          full_name: string
+          id?: string
+          is_default?: boolean
+          label?: string
+          phone: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          address?: string
+          city?: string
+          created_at?: string
+          full_name?: string
+          id?: string
+          is_default?: boolean
+          label?: string
+          phone?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       testimonials: {
         Row: {
           author_location: string | null
@@ -1580,6 +1762,39 @@ export type Database = {
         }
         Relationships: []
       }
+      variant_price_tiers: {
+        Row: {
+          created_at: string
+          id: string
+          min_quantity: number
+          unit_price: number
+          variant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          min_quantity: number
+          unit_price: number
+          variant_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          min_quantity?: number
+          unit_price?: number
+          variant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "variant_price_tiers_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "product_variants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       wishlists: {
         Row: {
           created_at: string
@@ -1655,8 +1870,19 @@ export type Database = {
           updated_at: string
         }[]
       }
+      partner_products_in_stock: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          partner_profile_id: string
+          product_id: string
+        }[]
+      }
       resolve_affiliate_code: { Args: { _code: string }; Returns: string }
       resolve_referral_code: { Args: { _code: string }; Returns: string }
+      tier_unit_price: {
+        Args: { _base: number; _quantity: number; _variant_id: string }
+        Returns: number
+      }
     }
     Enums: {
       app_role: "super_admin" | "admin" | "farmer" | "distributor"
