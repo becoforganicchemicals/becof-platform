@@ -85,6 +85,20 @@
       "when": 1796652209119,
       "tag": "0011_add_addresses_questions_tiers_and_distributor_tools",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796688108218,
+      "tag": "0012_remove_auth_user_foreign_keys_from_new_tables",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796688215828,
+      "tag": "0013_tighten_new_feature_table_grants",
+      "breakpoints": true
     }
   ]
 }

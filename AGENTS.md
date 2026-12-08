@@ -13,3 +13,7 @@ entered their M-Pesa PIN read as a confirmation for an unpaid order.
 ## Monthly paid-and-delivered order metric
 
 The monthly completed-order count uses `orders.delivered_at`, recorded when an order enters the delivered state, and the Africa/Nairobi calendar month. Why: status alone does not show when delivery happened.
+
+## User IDs in new application tables
+
+New application tables store auth user IDs as plain UUIDs rather than foreign keys to `auth.users`, because app records must remain independent of managed auth lifecycle.

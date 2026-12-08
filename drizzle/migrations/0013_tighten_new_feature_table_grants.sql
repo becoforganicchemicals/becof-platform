@@ -1,0 +1,13 @@
+REVOKE ALL ON TABLE public.saved_addresses, public.product_questions, public.variant_price_tiers, public.distributor_stock, public.marketing_assets FROM anon, authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.saved_addresses TO authenticated;
+GRANT ALL ON TABLE public.saved_addresses TO service_role;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.product_questions TO authenticated;
+GRANT ALL ON TABLE public.product_questions TO service_role;
+GRANT SELECT ON TABLE public.product_questions TO anon;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.variant_price_tiers TO authenticated;
+GRANT ALL ON TABLE public.variant_price_tiers TO service_role;
+GRANT SELECT ON TABLE public.variant_price_tiers TO anon;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.distributor_stock TO authenticated;
+GRANT ALL ON TABLE public.distributor_stock TO service_role;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.marketing_assets TO authenticated;
+GRANT ALL ON TABLE public.marketing_assets TO service_role;
