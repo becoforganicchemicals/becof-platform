@@ -252,7 +252,7 @@ const AdminPartners = () => {
 
     /* ─── Save profile ─── */
     const saveProfile = async () => {
-        if (!profileForm.display_name) {
+        if (!profileForm.display_name?.trim()) {
             toast({ title: "Display name is required", variant: "destructive" }); return;
         }
         // Map location for the distributor locator: coordinates or a Google Maps link.
@@ -269,8 +269,13 @@ const AdminPartners = () => {
             if (url) logo_url = url;
         }
 
+        // Trim pasted text so stray tabs and spaces don't show on the site;
+        // blank fields are saved as empty rather than as whitespace.
+        const trimmed = Object.fromEntries(
+            Object.entries(profileForm).map(([k, v]) => [k, typeof v === "string" ? (v.trim() || null) : v]),
+        ) as typeof profileForm;
         const payload = {
-            ...profileForm, logo_url, products: selectedProducts, display_name: profileForm.display_name!,
+            ...trimmed, logo_url, products: selectedProducts, display_name: trimmed.display_name!,
             latitude: location?.latitude ?? null, longitude: location?.longitude ?? null,
         };
 

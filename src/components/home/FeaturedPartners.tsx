@@ -4,14 +4,21 @@ import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { fetchFeaturedPartners } from "@/lib/publicData";
 import { getPrerendered } from "@/lib/prerenderData";
-import { Building2, ArrowRight } from "lucide-react";
+import { Building2, ArrowRight, ExternalLink } from "lucide-react";
 
 interface FeaturedPartner {
   id: string;
   display_name: string;
-  tagline?: string;
-  logo_url?: string;
+  tagline?: string | null;
+  description?: string | null;
+  logo_url?: string | null;
+  website?: string | null;
 }
+
+// Columns follow the number of partners, so a few cards still span the
+// full width (see CLAUDE.md) instead of leaving half the row empty.
+const gridCols = (n: number) =>
+  n <= 2 ? "sm:grid-cols-2" : n === 3 ? "sm:grid-cols-2 lg:grid-cols-3" : "sm:grid-cols-2 lg:grid-cols-4";
 
 const containerVariants = {
   hidden: {},
@@ -55,7 +62,7 @@ const FeaturedPartners = () => {
         </motion.div>
 
         <motion.div
-          className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-6"
+          className={`grid ${gridCols(partners.length)} gap-6`}
           variants={containerVariants}
           initial="hidden"
           whileInView="visible"
@@ -73,8 +80,15 @@ const FeaturedPartners = () => {
                   : <Building2 className="h-10 w-10 text-muted-foreground/40" />
                 }
               </div>
-              <h3 className="font-semibold text-sm leading-tight">{p.display_name}</h3>
-              {p.tagline && <p className="text-xs text-muted-foreground mt-1 line-clamp-1">{p.tagline}</p>}
+              <h3 className="font-semibold text-base leading-tight">{p.display_name}</h3>
+              {p.tagline && <p className="text-sm text-primary mt-1">{p.tagline}</p>}
+              {p.description && <p className="text-sm text-muted-foreground mt-3 leading-relaxed line-clamp-4">{p.description}</p>}
+              {p.website && (
+                <a href={p.website} target="_blank" rel="noopener noreferrer"
+                  className="mt-auto pt-4 inline-flex items-center gap-1 text-sm text-primary hover:underline">
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden /> Visit website
+                </a>
+              )}
             </motion.div>
           ))}
         </motion.div>

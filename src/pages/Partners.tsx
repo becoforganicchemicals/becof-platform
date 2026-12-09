@@ -413,7 +413,7 @@ const Partners = () => {
               </p>
             </motion.div>
 
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className={`grid gap-6 ${partners.length <= 2 ? "sm:grid-cols-2" : "sm:grid-cols-2 lg:grid-cols-3"}`}>
               {partners.map((p, i) => (
                 <motion.div key={p.id}
                   initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }}
@@ -446,7 +446,7 @@ const Partners = () => {
                       </span>
                     )}
                     {p.description && (
-                      <p className="text-sm text-muted-foreground mt-3 line-clamp-2">{p.description}</p>
+                      <p className="text-sm text-muted-foreground mt-3 leading-relaxed">{p.description}</p>
                     )}
                     <div className="mt-4 space-y-1.5">
                       {(p.county || p.town) && (
@@ -480,9 +480,9 @@ const Partners = () => {
                     )}
                     {/* socials */}
                     <div className="mt-4 flex items-center gap-2">
-                      {p.facebook_url && <a href={p.facebook_url} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-blue-600 transition-colors"><Facebook className="h-4 w-4" /></a>}
-                      {p.instagram_url && <a href={p.instagram_url} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-pink-600 transition-colors"><Instagram className="h-4 w-4" /></a>}
-                      {p.twitter_url && <a href={p.twitter_url} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-sky-500 transition-colors"><Twitter className="h-4 w-4" /></a>}
+                      {p.facebook_url && <a href={p.facebook_url} aria-label={`${p.display_name} on Facebook`} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-blue-600 transition-colors"><Facebook className="h-4 w-4" /></a>}
+                      {p.instagram_url && <a href={p.instagram_url} aria-label={`${p.display_name} on Instagram`} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-pink-600 transition-colors"><Instagram className="h-4 w-4" /></a>}
+                      {p.twitter_url && <a href={p.twitter_url} aria-label={`${p.display_name} on X`} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-sky-500 transition-colors"><Twitter className="h-4 w-4" /></a>}
                       {p.website && (
                         <a href={p.website} target="_blank" rel="noopener noreferrer"
                           className="ml-auto text-xs text-primary hover:underline flex items-center gap-1">

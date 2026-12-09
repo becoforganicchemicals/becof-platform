@@ -31,7 +31,7 @@ export const fetchFeaturedProducts = async () => {
 export const fetchFeaturedPartners = async () => {
   const data = must(await supabase
     .from("partner_profiles")
-    .select("id, display_name, tagline, logo_url")
+    .select("id, display_name, tagline, description, logo_url, website")
     .eq("published", true)
     .eq("featured", true)
     .order("created_at", { ascending: false })
