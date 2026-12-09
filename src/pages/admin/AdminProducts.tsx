@@ -19,7 +19,9 @@ import {
 // Every pack size the product is sold in, in the product's unit (L, kg or g).
 // The product's listed price is its smallest active pack's price, and that
 // pack uses the product SKU unless one is entered.
-interface PackForm { id?: string; size: string; price: string; sku: string; is_active: boolean; image_url?: string | null }
+// Bulk prices per pack: from `min` packs on one order line, each costs `price` (see lib/tiers.ts).
+interface TierForm { min: string; price: string }
+interface PackForm { id?: string; size: string; price: string; sku: string; is_active: boolean; image_url?: string | null; tiers?: TierForm[] }
 type Unit = "L" | "kg" | "g";
 
 interface ProductForm {
@@ -83,7 +85,7 @@ const AdminProducts = () => {
       const { data, error } = await supabase.from("products").select(`
         *,
         categories (id, name, parent_id, parent:parent_id (id, name)),
-        product_variants (id, size_liters, price, sku, is_active, image_url)
+        product_variants (id, size_liters, price, sku, is_active, image_url, variant_price_tiers (id, min_quantity, unit_price))
       `).order("created_at", { ascending: false });
       if (error) throw error;
       return data;
@@ -163,6 +165,18 @@ const AdminProducts = () => {
         if (new Set(sizes).size !== sizes.length) throw new Error("Each pack size can only be listed once");
         const onSale = packs.filter(p => p.is_active);
         if (!onSale.length) throw new Error("At least one pack size must be on sale");
+        // Bulk prices: whole quantities from 2, each cheaper than the pack's normal price.
+        const tiersBySize = new Map<number, { min_quantity: number; unit_price: number }[]>();
+        for (const p of packs) {
+          const tiers = (p.tiers || [])
+            .filter(t => t.min.trim() || t.price.trim())
+            .map(t => ({ min_quantity: Number(t.min), unit_price: Number(t.price) }));
+          const label = `the ${p.sizeNum} ${unit} pack`;
+          if (tiers.some(t => !Number.isInteger(t.min_quantity) || t.min_quantity < 2)) throw new Error(`Bulk prices for ${label} must start from 2 packs or more`);
+          if (tiers.some(t => !(t.unit_price > 0) || t.unit_price >= p.priceNum)) throw new Error(`Each bulk price for ${label} must be lower than KES ${p.priceNum.toLocaleString()}`);
+          if (new Set(tiers.map(t => t.min_quantity)).size !== tiers.length) throw new Error(`Each quantity can only have one bulk price for ${label}`);
+          tiersBySize.set(p.sizeNum, tiers);
+        }
 
         const payload = {
           name: product.name,
@@ -198,15 +212,26 @@ const AdminProducts = () => {
 
         // Pack sizes: saved from the editor (the smallest uses the product SKU
         // unless one is entered); sizes removed in the editor are deleted.
-        const { error: packErr } = await supabase.from("product_variants").upsert(
+        const { data: savedPacks, error: packErr } = await supabase.from("product_variants").upsert(
           packs.map((p, i) => ({
             product_id: productId, size_liters: p.sizeNum, price: p.priceNum, is_active: p.is_active,
             image_url: p.image_url || null,
             sku: p.sku.trim() || (i === 0 ? payload.sku : `${payload.sku}-${p.sizeNum}${unit.toUpperCase()}`),
           })),
           { onConflict: "product_id,size_liters" }
-        );
+        ).select("id, size_liters");
         if (packErr) throw packErr;
+
+        // Bulk prices: replace each pack's tiers with the ones in the editor.
+        for (const saved of savedPacks || []) {
+          const { error: delErr } = await supabase.from("variant_price_tiers").delete().eq("variant_id", saved.id);
+          if (delErr) throw delErr;
+          const tiers = tiersBySize.get(Number(saved.size_liters)) || [];
+          if (tiers.length) {
+            const { error: tierErr } = await supabase.from("variant_price_tiers").insert(tiers.map(t => ({ ...t, variant_id: saved.id })));
+            if (tierErr) throw tierErr;
+          }
+        }
         const removed = (editingProduct?.product_variants || [])
           .filter((v: any) => !sizes.includes(Number(v.size_liters)))
           .map((v: any) => v.id);
@@ -297,7 +322,12 @@ const AdminProducts = () => {
       subcategory_id: isSub ? p.category_id : "",
       packs: (p.product_variants || [])
         .sort((a: any, b: any) => a.size_liters - b.size_liters)
-        .map((v: any) => ({ id: v.id, size: String(v.size_liters), price: String(v.price), sku: v.sku || "", is_active: v.is_active, image_url: v.image_url })),
+        .map((v: any) => ({
+          id: v.id, size: String(v.size_liters), price: String(v.price), sku: v.sku || "", is_active: v.is_active, image_url: v.image_url,
+          tiers: ((v.variant_price_tiers || []) as { min_quantity: number; unit_price: number }[])
+            .sort((a, b) => a.min_quantity - b.min_quantity)
+            .map((t) => ({ min: String(t.min_quantity), price: String(t.unit_price) })),
+        })),
     });
     setDialogOpen(true);
   };
@@ -475,7 +505,7 @@ const AdminProducts = () => {
                         <Plus className="h-3 w-3" /> Add size
                       </Button>
                     </div>
-                    <p className="text-[11px] text-muted-foreground">Size in {form.unit}, price in KES. The smallest pack on sale sets the listed price. Pack images are optional — without one, the product image is shown.</p>
+                    <p className="text-[11px] text-muted-foreground">Size in {form.unit}, price in KES. The smallest pack on sale sets the listed price. Pack images are optional — without one, the product image is shown. Bulk prices lower the price per pack when a customer buys that many or more on one order.</p>
                     {form.packs.length === 0 && <p className="text-xs text-destructive">Add at least one pack size.</p>}
                     {form.packs.map((pack, i) => {
                       const setPack = (patch: Partial<PackForm>) =>
@@ -483,7 +513,8 @@ const AdminProducts = () => {
                       const perUnit = Number(pack.size) > 0 && Number(pack.price) > 0
                         ? Math.round(Number(pack.price) / Number(pack.size)) : null;
                       return (
-                        <div key={pack.id ?? `new-${i}`} className="grid grid-cols-[2.5rem_4.5rem_1fr_1fr_auto_auto] gap-2 items-center">
+                        <div key={pack.id ?? `new-${i}`} className="space-y-1.5">
+                        <div className="grid grid-cols-[2.5rem_4.5rem_1fr_1fr_auto_auto] gap-2 items-center">
                           {/* Optional image of this pack size (e.g. the 5 kg bag) */}
                           <label
                             className="relative h-10 w-10 rounded-md border border-dashed border-border bg-muted/30 overflow-hidden cursor-pointer flex items-center justify-center hover:border-primary"
@@ -528,6 +559,33 @@ const AdminProducts = () => {
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </Button>
+                        </div>
+                        {/* Bulk prices for this pack */}
+                        <div className="ml-[3rem] space-y-1">
+                          {(pack.tiers || []).map((t, k) => {
+                            const setTier = (patch: Partial<TierForm>) =>
+                              setPack({ tiers: (pack.tiers || []).map((x, j) => (j === k ? { ...x, ...patch } : x)) });
+                            return (
+                              <div key={k} className="flex items-center gap-2 text-xs">
+                                <span className="text-muted-foreground">From</span>
+                                <Input type="number" min="2" step="1" className="h-7 w-16 text-xs" aria-label="Minimum packs for this bulk price"
+                                  value={t.min} onChange={e => setTier({ min: e.target.value })} />
+                                <span className="text-muted-foreground">packs: KES</span>
+                                <Input type="number" min="1" className="h-7 w-24 text-xs" aria-label="Bulk price per pack"
+                                  value={t.price} onChange={e => setTier({ price: e.target.value })} />
+                                <span className="text-muted-foreground">each</span>
+                                <Button type="button" variant="ghost" size="icon" className="h-7 w-7 text-destructive" aria-label="Remove bulk price"
+                                  onClick={() => setPack({ tiers: (pack.tiers || []).filter((_, j) => j !== k) })}>
+                                  <Trash2 className="h-3 w-3" />
+                                </Button>
+                              </div>
+                            );
+                          })}
+                          <button type="button" className="text-xs text-primary hover:underline"
+                            onClick={() => setPack({ tiers: [...(pack.tiers || []), { min: "", price: "" }] })}>
+                            + Add bulk price
+                          </button>
+                        </div>
                         </div>
                       );
                     })}

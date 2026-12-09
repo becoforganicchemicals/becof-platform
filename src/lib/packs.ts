@@ -3,6 +3,8 @@
 // — the column name predates kg/g) and stock (products.stock_quantity) are
 // amounts in that unit.
 
+import { tierUnitPrice, type PriceTier } from "./tiers";
+
 export type Unit = "L" | "kg" | "g";
 
 export interface PackSize {
@@ -12,7 +14,12 @@ export interface PackSize {
   sku: string | null;
   is_active?: boolean;
   image_url?: string | null; // this pack's image; falls back to the product image
+  variant_price_tiers?: PriceTier[] | null; // bulk prices (see lib/tiers.ts)
 }
+
+/** Price of one pack when buying this many on one line (bulk tiers applied). */
+export const packUnitPrice = (pack: PackSize, quantity: number) =>
+  tierUnitPrice(pack.price, pack.variant_price_tiers, quantity);
 
 export const unitOf = (unit: string | null | undefined): Unit => (unit === "kg" || unit === "g" ? unit : "L");
 
@@ -89,7 +96,9 @@ export const bestPackPlan = <T extends PackSize>(packsIn: T[], needed: number): 
   const lines = [...counts.entries()]
     .map(([i, quantity]) => ({ pack: packs[i], quantity }))
     .sort((a, b) => b.pack.size_liters - a.pack.size_liters);
-  return { lines, amount: pick, price: best[pick]!.price };
+  // The plan is chosen on normal pack prices; what it costs includes any bulk tiers.
+  const price = lines.reduce((sum, l) => sum + packUnitPrice(l.pack, l.quantity) * l.quantity, 0);
+  return { lines, amount: pick, price };
 };
 
 // Under a product card's price: "1 kg · also 5 kg", or "100 g"

@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState, ReactNode, useCallback,
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "./AuthContext";
 import { toast } from "sonner";
-import { formatSize, maxPacks, unitOf, type PackSize } from "@/lib/packs";
+import { formatSize, maxPacks, packUnitPrice, unitOf, type PackSize } from "@/lib/packs";
 
 // One cart line per product + pack size. Quantity is a number of packs; stock
 // is in the product's unit (L, kg or g) and shared by every pack size of the same product.
@@ -66,7 +66,7 @@ interface CartRow {
   products: CartItem["product"] | null;
   product_variants: PackSize | null;
 }
-const PACK_FIELDS = "id, size_liters, price, sku, is_active, image_url";
+const PACK_FIELDS = "id, size_liters, price, sku, is_active, image_url, variant_price_tiers (min_quantity, unit_price)";
 
 // Cart lines created before pack sizes existed have no variant: treat them
 // as the product's 1 L pack at its listed price.
@@ -361,7 +361,8 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const itemCount = items.reduce((sum, i) => sum + i.quantity, 0);
-  const subtotal = items.reduce((sum, i) => sum + i.pack.price * i.quantity, 0);
+  // Bulk tiers lower the pack price on lines with enough packs.
+  const subtotal = items.reduce((sum, i) => sum + packUnitPrice(i.pack, i.quantity) * i.quantity, 0);
 
   return (
     <CartContext.Provider value={{ items, loading, itemCount, subtotal, amountInCart, addToCart, addPacksToCart, updateQuantity, removeFromCart, clearCart }}>

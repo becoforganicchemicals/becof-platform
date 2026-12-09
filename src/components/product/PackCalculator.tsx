@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useCart } from "@/contexts/CartContext";
 import { formatKes } from "@/lib/delivery";
-import { amountForArea, bestPackPlan, formatAmount, formatSize, sortPacks, unitOf, type PackSize } from "@/lib/packs";
+import { amountForArea, bestPackPlan, formatAmount, formatSize, packUnitPrice, sortPacks, unitOf, type PackSize } from "@/lib/packs";
 import { PRODUCT_USAGE, programmesForProduct } from "@/lib/cropProgrammes";
 
 interface Props {
@@ -109,7 +109,7 @@ const PackCalculator = ({ product, packs }: Props) => {
             {plan.lines.map((l) => (
               <li key={l.pack.id} className="flex justify-between">
                 <span>{l.quantity} × {formatSize(l.pack.size_liters, unit)}</span>
-                <span>{formatKes(l.pack.price * l.quantity)}</span>
+                <span>{formatKes(packUnitPrice(l.pack, l.quantity) * l.quantity)}</span>
               </li>
             ))}
             <li className="flex justify-between font-semibold border-t border-border pt-1">
