@@ -101,6 +101,16 @@ const Partners = () => {
     );
   };
 
+  // Phones sometimes hand over an empty file when a document is shared from
+  // WhatsApp or another app; catch that (and oversized or wrong files) here.
+  const certProblem = (file: File | null) => {
+    if (!file) return null;
+    if (file.size === 0) return "That file is empty. Please save the certificate to your phone or computer first, then choose it again.";
+    if (file.size > 10 * 1024 * 1024) return "That file is larger than 10 MB. Please upload a smaller copy or a photo of the certificate.";
+    if (!/\.(pdf|jpe?g|png)$/i.test(file.name)) return "Please upload the certificate as a PDF, JPG or PNG.";
+    return null;
+  };
+
   const uploadCert = async (file: File) => {
     const name = `certs/${Date.now()}-${file.name.replace(/\s+/g, "-")}`;
     const { error } = await supabase.storage.from("partner-assets").upload(name, file);
@@ -128,6 +138,8 @@ const Partners = () => {
     if (trimmedLength(form.motivation) < MIN_MOTIVATION) {
       toast.error(`Please tell us more about why you want to partner with Becof (at least ${MIN_MOTIVATION} characters).`); return;
     }
+    const fileProblem = certProblem(certFile);
+    if (fileProblem) { toast.error(fileProblem); return; }
     setSubmitting(true);
 
     const business_reg_cert_url = await uploadCert(certFile);
@@ -307,7 +319,12 @@ const Partners = () => {
                       <label className="text-xs font-medium text-muted-foreground block mb-1">Business Registration Certificate / Certificate of Incorporation *</label>
                       <div className={`border border-dashed ${certFile ? 'border-success' : 'border-border'} rounded-lg p-4 text-center hover:border-success transition-colors`}>
                         <input type="file" accept=".pdf,.jpg,.jpeg,.png" id="certUpload"
-                          onChange={e => setCertFile(e.target.files?.[0] || null)} className="hidden" />
+                          onChange={e => {
+                            const file = e.target.files?.[0] || null;
+                            const problem = certProblem(file);
+                            if (problem) { toast.error(problem); e.target.value = ""; setCertFile(null); return; }
+                            setCertFile(file);
+                          }} className="hidden" />
                         <label htmlFor="certUpload" className="cursor-pointer flex flex-col items-center gap-2">
                           <Upload className="h-6 w-6 text-muted-foreground" />
                           <span className="text-sm text-muted-foreground">
