@@ -10,14 +10,13 @@ import BulkPrices from "@/components/product/BulkPrices";
 import ProductQuestions from "@/components/product/ProductQuestions";
 import { programmesForProduct } from "@/lib/cropProgrammes";
 import PackCalculator from "@/components/product/PackCalculator";
-import { PRODUCT_BADGES } from "@/lib/productBadges";
 import Layout from "@/components/layout/Layout";
 import { supabase } from "@/integrations/supabase/client";
 import { useCart } from "@/contexts/CartContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Star, ShoppingCart, Heart, Minus, Plus, Leaf, ArrowLeft, FileText, Zap, ClipboardList, Loader2 } from "lucide-react";
+import { Star, ShoppingCart, Heart, Minus, Plus, ArrowLeft, FileText, Zap, ClipboardList, Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
 import WhatsAppOrderButton from "@/components/WhatsAppOrderButton";
@@ -239,16 +238,6 @@ const ProductDetail = () => {
                   <span className="text-sm text-muted-foreground">({reviews.length} review{reviews.length === 1 ? "" : "s"})</span>
                 </div>
               </div>
-
-              {(PRODUCT_BADGES[product.slug] ?? []).length > 0 && (
-                <ul className="flex flex-wrap gap-2" aria-label="Product highlights">
-                  {PRODUCT_BADGES[product.slug].map((badge) => (
-                    <li key={badge} className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
-                      <Leaf className="h-3.5 w-3.5" /> {badge}
-                    </li>
-                  ))}
-                </ul>
-              )}
 
               <div className="flex items-baseline gap-3 flex-wrap">
                 <span className="text-3xl font-bold text-primary">{formatKes(packUnitPrice(selectedPack, quantity))}</span>
