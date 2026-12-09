@@ -26,6 +26,8 @@
 
     --secondary: 130 50% 33%;
     --secondary-foreground: 0 0% 100%;
+    /* Leaf green for text on dark green backgrounds (secondary is too dark there). */
+    --secondary-light: 130 55% 78%;
 
     /* The memo's brown: eyebrows, accents. */
     --earth: 29 52% 36%;

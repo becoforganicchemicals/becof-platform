@@ -233,7 +233,7 @@ const Careers = () => {
           </p>
           <Button
             size="lg"
-            variant="secondary"
+            variant="onDark"
             onClick={() =>
               window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" })
             }

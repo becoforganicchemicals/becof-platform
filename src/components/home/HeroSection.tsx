@@ -69,14 +69,14 @@ const HeroSection = () => {
             </span>
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-primary-foreground leading-tight mb-6">
               Transforming Agriculture with{" "}
-              <span className="text-secondary">Eco-Friendly</span> Innovation
+              <span className="text-secondary-light whitespace-nowrap">Eco-Friendly</span> Innovation
             </h1>
             <p className="text-lg text-primary-foreground/80 mb-8 leading-relaxed max-w-xl">
               Becof Organic Chemicals delivers cutting-edge biotechnology solutions that protect crops, enrich soils, and safeguard communities - sustainably.
             </p>
             <div className="flex flex-wrap gap-4">
               <Link to="/products">
-                <Button size="lg" variant="secondary" className="gap-2 font-semibold">
+                <Button size="lg" variant="onDark" className="gap-2 font-semibold">
                   Shop Now <ArrowRight className="h-4 w-4" />
                 </Button>
               </Link>

@@ -35,7 +35,7 @@ const FinalCTA = () => (
             <Link to="/products">
               <Button
                 size="lg"
-                variant="secondary"
+                variant="onDark"
                 className="gap-2 font-semibold shadow-lg"
               >
                 <ShoppingBag className="h-4 w-4" /> Shop Now

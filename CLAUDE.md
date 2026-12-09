@@ -55,6 +55,9 @@ classes or a `.dark` theme.
   `bg-success/10 text-success border-success/20` (same pattern for the others), or `<StatusBadge>`.
 - Exception: third-party brand colours (WhatsApp, Facebook, Instagram, LinkedIn) on their own buttons.
 - Don't fade text below `text-muted-foreground` (no `/40`, `/50` on text) — it fails contrast.
+- On dark green backgrounds (hero, `bg-primary` bands, green gradients) never use `secondary`:
+  it is almost the same green. Highlighted words use `text-secondary-light`, and the main
+  button uses `<Button variant="onDark">` (white with green text).
 
 **Shape and depth**
 - Corners: `rounded-md` buttons and form fields · `rounded-2xl` cards, panels, dialogs ·
