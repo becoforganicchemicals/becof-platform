@@ -743,7 +743,7 @@ const AdminPartners = () => {
                             <div className="sm:col-span-2">
                                 <label htmlFor="partner-location" className="text-xs font-medium text-muted-foreground block mb-1">Map location (for Find a Distributor)</label>
                                 <Input id="partner-location" value={locationText} onChange={e => setLocationText(e.target.value)} placeholder="-1.2921, 36.8219 or a Google Maps link" />
-                                <p className="text-[11px] text-muted-foreground mt-1">In Google Maps, right-click the shop and click the numbers at the top to copy them, then paste here. Leave empty to list the partner without a map pin.</p>
+                                <p className="text-[11px] text-muted-foreground mt-1">In Google Maps, right-click the shop and click the numbers at the top to copy them, then paste here. Leave empty to list the partner without a map pin. Only agrovets, cooperatives, wholesale distributors and general traders appear on Find a Distributor.</p>
                             </div>
                             <div className="sm:col-span-2">
                                 <label className="text-xs font-medium text-muted-foreground block mb-1">Website</label>

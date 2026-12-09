@@ -18,7 +18,13 @@ type Partner = {
   id: string; display_name: string; tagline?: string | null; logo_url?: string | null;
   phone?: string | null; address?: string | null; county?: string | null; town?: string | null;
   latitude?: number | null; longitude?: number | null; featured?: boolean | null;
+  partner_type?: string | null;
 };
+
+// Only partners who sell Becof products to farmers belong here: research
+// bodies, sponsors, suppliers and the like stay on the Partners page.
+const SELLING_TYPES = new Set(["agrovet", "cooperative", "wholesale_distributor", "general_trader"]);
+const sellsToFarmers = (p: Partner) => SELLING_TYPES.has(p.partner_type ?? "");
 
 const directionsUrl = (p: Partner) =>
   p.latitude != null && p.longitude != null
@@ -28,7 +34,7 @@ const directionsUrl = (p: Partner) =>
 const selectClass = "w-full border border-border rounded-md px-3 py-2 text-sm bg-background focus:outline-none focus:ring-2 focus:ring-primary";
 
 const Distributors = () => {
-  const [partners, setPartners] = useState<Partner[]>(() => getPrerendered<Partner[]>("partnerProfiles") ?? []);
+  const [partners, setPartners] = useState<Partner[]>(() => (getPrerendered<Partner[]>("partnerProfiles") ?? []).filter(sellsToFarmers));
   const [products, setProducts] = useState<{ id: string; name: string }[]>([]);
   const [stock, setStock] = useState<{ partner_profile_id: string; product_id: string }[]>([]);
   const [county, setCounty] = useState("");
@@ -37,7 +43,7 @@ const Distributors = () => {
   const [focusId, setFocusId] = useState<string | null>(null);
 
   useEffect(() => {
-    fetchPartnerProfiles().then((rows) => setPartners(rows as Partner[])).catch(() => {});
+    fetchPartnerProfiles().then((rows) => setPartners((rows as Partner[]).filter(sellsToFarmers))).catch(() => {});
     supabase.from("products").select("id, name").eq("is_published", true).order("name")
       .then(({ data }) => setProducts(data || []));
     // Which distributors have which products in stock (no quantities).
