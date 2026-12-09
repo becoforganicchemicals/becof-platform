@@ -33,7 +33,7 @@ const INDEXNOW_KEY = "16cd8a89685b5d286fbff8d6477d8485";
 // Public, indexable pages. Signed-in and transactional pages (cart, checkout,
 // profile, admin, …) are served the bare app shell instead — see vercel.json.
 const STATIC_ROUTES = [
-  "/", "/products", "/learn", "/impact", "/about", "/partners", "/affiliates",
+  "/", "/products", "/learn", "/impact", "/about", "/partners", "/distributors", "/affiliates",
   "/contact", "/careers", "/crops", "/faq", "/legal/privacy", "/legal/terms",
   "/legal/cookies", "/legal/accessibility",
 ];
@@ -199,6 +199,7 @@ ${site.articles.map((a) => `- [${a.title}](${SITE_URL}/learn/${a.slug})${a.excer
 
 - [About Becof](${SITE_URL}/about): Our story, mission, values and leadership
 - [Environmental Impact](${SITE_URL}/impact): Sustainability metrics, ESG reports and awards
+- [Find a Distributor](${SITE_URL}/distributors): Becof distributors and agro-dealers across Kenya, with directions
 - [Become a Distributor](${SITE_URL}/partners): Apply to stock and sell Becof products
 - [Affiliate Program](${SITE_URL}/affiliates): Earn by referring customers
 - [Careers](${SITE_URL}/careers): Open positions

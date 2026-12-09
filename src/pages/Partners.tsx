@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useState, useEffect } from "react";
 import Layout from "@/components/layout/Layout";
 import { motion } from "framer-motion";
@@ -406,7 +407,10 @@ const Partners = () => {
             <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
               className="text-center mb-10">
               <h2 className="text-3xl font-bold text-foreground mb-2">Our Partners</h2>
-              <p className="text-muted-foreground">Trusted organisations supporting Becof's mission across Kenya.</p>
+              <p className="text-muted-foreground">
+                Trusted organisations supporting Becof's mission across Kenya.{" "}
+                <Link to="/distributors" className="text-primary hover:underline">Find one near you on the map.</Link>
+              </p>
             </motion.div>
 
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">

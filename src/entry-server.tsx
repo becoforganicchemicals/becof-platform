@@ -82,6 +82,7 @@ export const loadRouteData = async (path: string): Promise<Record<string, unknow
     case "/impact":
       return { impact: await fetchImpactData() };
     case "/partners":
+    case "/distributors":
       return { partnerProfiles: await fetchPartnerProfiles() };
     case "/careers":
       return { jobPositions: await fetchJobPositions() };

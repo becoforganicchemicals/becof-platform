@@ -19,6 +19,7 @@ import Learn from "./pages/Learn";
 import Impact from "./pages/Impact";
 import About from "./pages/About";
 import Partners from "./pages/Partners";
+import Distributors from "./pages/Distributors";
 import Affiliate from "./pages/Affiliate";
 import Contact from "./pages/Contact";
 import NotFound from "./pages/NotFound";
@@ -123,6 +124,7 @@ const App = ({ Router = BrowserRouter }: { Router?: RouterComponent }) => {
               <Route path="/impact" element={<Impact />} />
               <Route path="/about" element={<About />} />
               <Route path="/partners" element={<Partners />} />
+              <Route path="/distributors" element={<Distributors />} />
               <Route path="/affiliates" element={<Affiliate />} />
               <Route path="/contact" element={<Contact />} />
               <Route path="/careers" element={<Careers />} />

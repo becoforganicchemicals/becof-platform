@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import { generateTempPassword } from "@/lib/password";
 import { functionErrorMessage } from "@/lib/functionError";
+import { formatLocation, parseLocation } from "@/lib/geo";
 import {
     Users, Building2, ChevronDown, ChevronUp, Search, RefreshCw,
     CheckCircle, XCircle, Clock, Eye, Mail, Plus, Pencil, Trash2,
@@ -33,6 +34,7 @@ interface PartnerProfile {
     id: string; application_id?: string; display_name: string; tagline?: string;
     description?: string; logo_url?: string; phone?: string; email?: string;
     website?: string; county?: string; town?: string; address?: string;
+    latitude?: number | null; longitude?: number | null;
     partner_type?: string; products?: string[]; published: boolean; featured: boolean;
     facebook_url?: string; instagram_url?: string; twitter_url?: string;
 }
@@ -86,6 +88,7 @@ const AdminPartners = () => {
 
     /* profile dialog */
     const [profileDialog, setProfileDialog] = useState(false);
+    const [locationText, setLocationText] = useState("");
     const [editingProfile, setEditingProfile] = useState<PartnerProfile | null>(null);
     const [profileForm, setProfileForm] = useState<Partial<PartnerProfile>>({});
     const [logoFile, setLogoFile] = useState<File | null>(null);
@@ -227,10 +230,12 @@ const AdminPartners = () => {
         if (profile) {
             setEditingProfile(profile);
             setProfileForm({ ...profile });
+            setLocationText(formatLocation(profile.latitude, profile.longitude));
             setSelectedProducts(profile.products || []);
         } else {
             setEditingProfile(null);
             setProfileForm({ published: false, featured: false });
+            setLocationText("");
             setSelectedProducts([]);
         }
         setLogoFile(null);
@@ -250,6 +255,12 @@ const AdminPartners = () => {
         if (!profileForm.display_name) {
             toast({ title: "Display name is required", variant: "destructive" }); return;
         }
+        // Map location for the distributor locator: coordinates or a Google Maps link.
+        const location = parseLocation(locationText);
+        if (locationText.trim() && !location) {
+            toast({ title: "Map location not recognised", description: "Paste coordinates like -1.2921, 36.8219, or a full Google Maps link.", variant: "destructive" });
+            return;
+        }
         setSavingProfile(true);
 
         let logo_url = profileForm.logo_url;
@@ -258,7 +269,10 @@ const AdminPartners = () => {
             if (url) logo_url = url;
         }
 
-        const payload = { ...profileForm, logo_url, products: selectedProducts, display_name: profileForm.display_name! };
+        const payload = {
+            ...profileForm, logo_url, products: selectedProducts, display_name: profileForm.display_name!,
+            latitude: location?.latitude ?? null, longitude: location?.longitude ?? null,
+        };
 
         if (editingProfile) {
             const { error } = await supabase.from("partner_profiles").update(payload).eq("id", editingProfile.id);
@@ -725,6 +739,11 @@ const AdminPartners = () => {
                             <div>
                                 <label className="text-xs font-medium text-muted-foreground block mb-1">Town</label>
                                 <Input value={profileForm.town || ""} onChange={e => setProfileForm(p => ({ ...p, town: e.target.value }))} />
+                            </div>
+                            <div className="sm:col-span-2">
+                                <label htmlFor="partner-location" className="text-xs font-medium text-muted-foreground block mb-1">Map location (for Find a Distributor)</label>
+                                <Input id="partner-location" value={locationText} onChange={e => setLocationText(e.target.value)} placeholder="-1.2921, 36.8219 or a Google Maps link" />
+                                <p className="text-[11px] text-muted-foreground mt-1">In Google Maps, right-click the shop and click the numbers at the top to copy them, then paste here. Leave empty to list the partner without a map pin.</p>
                             </div>
                             <div className="sm:col-span-2">
                                 <label className="text-xs font-medium text-muted-foreground block mb-1">Website</label>

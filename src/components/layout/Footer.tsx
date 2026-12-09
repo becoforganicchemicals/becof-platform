@@ -25,6 +25,7 @@ const shopLinks = [
   { label: "Shop Products", to: "/products" },
   { label: "Shop by Crop", to: "/crops" },
   { label: "Custom / Bulk Order", to: "/custom-order" },
+  { label: "Find a Distributor", to: "/distributors" },
   { label: "FAQ", to: "/faq" },
   { label: "Learn", to: "/learn" },
   { label: "Our Impact", to: "/impact" },
