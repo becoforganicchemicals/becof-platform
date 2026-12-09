@@ -6,9 +6,35 @@ import { Button } from "@/components/ui/button";
 import { Minus, Plus, Trash2, ShoppingBag, ArrowRight } from "lucide-react";
 import { motion } from "framer-motion";
 import PendingOrderBanner from "@/components/PendingOrderBanner";
+import RecommendedProducts from "@/components/RecommendedProducts";
 import SEO from "@/components/SEO";
 import { deliveryFeeFor, formatKes, FREE_DELIVERY_THRESHOLD } from "@/lib/delivery";
-import { formatSize, unitOf } from "@/lib/packs";
+import { formatSize, packUnitPrice, unitOf, type PackSize } from "@/lib/packs";
+import { nextTier } from "@/lib/tiers";
+
+// Pack price on this line, with the bulk price and the next tier to reach.
+const CartLinePrice = ({ pack, quantity }: { pack: PackSize; quantity: number }) => {
+  const unit = packUnitPrice(pack, quantity);
+  const next = nextTier(pack.price, pack.variant_price_tiers, quantity);
+  return (
+    <div className="mt-1">
+      <p className="text-primary font-bold">
+        {formatKes(unit)}{" "}
+        {unit < pack.price && (
+          <>
+            <span className="text-sm font-normal text-muted-foreground line-through">{formatKes(pack.price)}</span>{" "}
+            <span className="text-xs font-normal rounded-full bg-success/10 text-success border border-success/20 px-2 py-0.5">Bulk price</span>
+          </>
+        )}
+      </p>
+      {next && (
+        <p className="text-xs text-muted-foreground mt-0.5">
+          Add {next.min_quantity - quantity} more to pay {formatKes(Number(next.unit_price))} per pack.
+        </p>
+      )}
+    </div>
+  );
+};
 
 // A signed-in shopper's own cart contents — never worth indexing.
 const CartSEO = () => (
@@ -61,7 +87,7 @@ const Cart = () => {
                     <p className="text-sm text-muted-foreground">
                       {formatSize(item.pack.size_liters, unitOf(item.product.unit))} pack
                     </p>
-                    <p className="text-primary font-bold mt-1">{formatKes(item.pack.price)}</p>
+                    <CartLinePrice pack={item.pack} quantity={item.quantity} />
                     <div className="flex items-center gap-2 mt-2">
                       <div className="flex items-center border border-border rounded-md">
                         <Button variant="ghost" size="icon" className="h-8 w-8" aria-label={`Decrease quantity of ${item.product.name}`} onClick={() => updateQuantity(item.id, item.quantity - 1)}><Minus className="h-3 w-3" /></Button>
@@ -77,7 +103,7 @@ const Cart = () => {
                     </div>
                   </div>
                   <div className="text-right shrink-0">
-                    <p className="font-bold">{formatKes(item.pack.price * item.quantity)}</p>
+                    <p className="font-bold">{formatKes(packUnitPrice(item.pack, item.quantity) * item.quantity)}</p>
                   </div>
                 </motion.div>
               ))}
@@ -103,6 +129,8 @@ const Cart = () => {
               </Link>
             </div>
           </div>
+
+          <RecommendedProducts title="You may also need" showAddButton className="mt-16" />
         </div>
       </section>
     </Layout>

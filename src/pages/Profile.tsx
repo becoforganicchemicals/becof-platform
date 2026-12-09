@@ -28,6 +28,8 @@ import {
 } from "@/components/ui/alert-dialog";
 import TestimonialForm from "@/components/TestimonialForm";
 import AffiliateTab from "@/components/profile/AffiliateTab";
+import AddressBook from "@/components/profile/AddressBook";
+import RecommendedProducts from "@/components/RecommendedProducts";
 import SEO from "@/components/SEO";
 
 // A signed-in user's own account page — never worth indexing.
@@ -603,6 +605,7 @@ const Profile = () => {
   const tabs = [
     { value: "profile", label: "Profile", icon: User },
     { value: "orders", label: "My Orders", icon: ShoppingBag },
+    { value: "addresses", label: "Addresses", icon: MapPin },
     { value: "rewards", label: "Rewards", icon: Gift },
     { value: "affiliate", label: "Affiliate", icon: Megaphone },
     { value: "security", label: "Security", icon: Lock },
@@ -867,6 +870,13 @@ const Profile = () => {
                     )}
                   </CardContent>
                 </Card>
+
+                <RecommendedProducts />
+              </TabsContent>
+
+              {/* ── Addresses Tab ── */}
+              <TabsContent value="addresses" className="mt-6">
+                <AddressBook />
               </TabsContent>
 
               {/* ── Rewards Tab ── */}

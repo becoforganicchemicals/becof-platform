@@ -16,9 +16,10 @@ import { getStoredAffiliate } from "@/lib/affiliate";
 import SEO from "@/components/SEO";
 import { trackMetaEvent } from "@/lib/metaPixel";
 import { trackPurchase } from "@/lib/analytics";
-import { formatSize, unitOf } from "@/lib/packs";
+import { formatSize, packUnitPrice, unitOf } from "@/lib/packs";
 import { deliveryFeeFor, formatKes, FREE_DELIVERY_THRESHOLD } from "@/lib/delivery";
 import { functionErrorMessage } from "@/lib/functionError";
+import { addressProblem, useSavedAddresses, type SavedAddress } from "@/hooks/useSavedAddresses";
 import { askSafaricom, isValidMpesaPhone, PAYMENT_POLL_MAX_ATTEMPTS, PAYMENT_POLL_MS, shouldAskSafaricom } from "@/lib/mpesa";
 
 // A signed-in shopper's own checkout flow — never worth indexing.
@@ -49,6 +50,27 @@ const Checkout = () => {
 
   const [step, setStep] = useState<CheckoutStep>(resumeOrderId ? "loading" : "details");
   const [form, setForm] = useState({ fullName: "", email: "", phone: "", address: "", city: "", notes: "" });
+
+  // Saved delivery addresses (signed-in only). The default one fills the
+  // form; a new address can be saved for next time.
+  const { addresses, save: saveAddressToBook } = useSavedAddresses();
+  const [selectedAddressId, setSelectedAddressId] = useState<string | null>(null);
+  const [saveAddress, setSaveAddress] = useState(true);
+  const pickAddress = (a: SavedAddress) => {
+    setSelectedAddressId(a.id);
+    setForm(prev => ({ ...prev, fullName: a.full_name, phone: a.phone, address: a.address, city: a.city }));
+  };
+  const newAddress = () => {
+    setSelectedAddressId(null);
+    setForm(prev => ({ ...prev, fullName: "", phone: "", address: "", city: "" }));
+  };
+  const prefilledAddress = useRef(false);
+  useEffect(() => {
+    if (prefilledAddress.current || !addresses.length) return;
+    prefilledAddress.current = true;
+    if (!form.address && !form.city) pickAddress(addresses.find(a => a.is_default) || addresses[0]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [addresses]);
   const [mpesaPhone, setMpesaPhone] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [orderId, setOrderId] = useState("");
@@ -156,8 +178,8 @@ const Checkout = () => {
       pack_size_liters: item.pack.size_liters,
       product_name: `${item.product.name} — ${formatSize(item.pack.size_liters, unitOf(item.product.unit))}`,
       quantity: item.quantity,
-      unit_price: item.pack.price,
-      total_price: item.pack.price * item.quantity,
+      unit_price: packUnitPrice(item.pack, item.quantity),
+      total_price: packUnitPrice(item.pack, item.quantity) * item.quantity,
     }));
 
     let newOrderId: string;
@@ -199,6 +221,12 @@ const Checkout = () => {
         setSubmitting(false); return;
       }
       newOrderId = order.id;
+
+      // Remember a newly typed address, if they asked to. Never blocks the order.
+      if (selectedAddressId === null && saveAddress) {
+        const input = { label: form.city.trim().slice(0, 40) || "Home", full_name: form.fullName, phone: form.phone, address: form.address, city: form.city };
+        if (!addressProblem(input)) saveAddressToBook(input).catch(() => {});
+      }
     } else {
       // Guest checkout — routed through a service-role edge function since
       // orders/order_items RLS is scoped to auth.uid() and doesn't (and
@@ -324,7 +352,7 @@ const Checkout = () => {
                 item_id: item.pack.sku || item.pack.id || item.product_id,
                 item_name: item.product.name,
                 item_variant: formatSize(item.pack.size_liters, unitOf(item.product.unit)),
-                price: item.pack.price,
+                price: packUnitPrice(item.pack, item.quantity),
                 quantity: item.quantity,
               })),
         );
@@ -536,6 +564,28 @@ const Checkout = () => {
                   Checking out as a guest. <Link to="/signin" className="text-primary hover:underline">Sign in</Link> to track orders and earn loyalty points.
                 </p>
               )}
+              {user && addresses.length > 0 && (
+                <div className="space-y-2">
+                  <p className="text-sm font-medium">Deliver to</p>
+                  <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Saved addresses">
+                    {addresses.map(a => {
+                      const active = selectedAddressId === a.id;
+                      return (
+                        <button key={a.id} type="button" role="radio" aria-checked={active} onClick={() => pickAddress(a)}
+                          className={`rounded-lg border px-3 py-2 text-left text-sm transition-colors ${active ? "border-primary bg-primary/10 ring-1 ring-primary" : "border-border hover:border-primary/50"}`}>
+                          <span className="block font-semibold">{a.label}</span>
+                          <span className="block text-xs text-muted-foreground">{a.address}, {a.city}</span>
+                        </button>
+                      );
+                    })}
+                    <button type="button" role="radio" aria-checked={selectedAddressId === null} onClick={newAddress}
+                      className={`rounded-lg border px-3 py-2 text-left text-sm transition-colors ${selectedAddressId === null ? "border-primary bg-primary/10 ring-1 ring-primary" : "border-border hover:border-primary/50"}`}>
+                      <span className="block font-semibold">New address</span>
+                      <span className="block text-xs text-muted-foreground">Type a different one</span>
+                    </button>
+                  </div>
+                </div>
+              )}
               <div className="grid sm:grid-cols-2 gap-4">
                 <div>
                   <Label htmlFor="fullName">Full Name *</Label>
@@ -561,6 +611,12 @@ const Checkout = () => {
                 <Label htmlFor="city">City / Town *</Label>
                 <Input id="city" name="city" value={form.city} onChange={handleChange} required />
               </div>
+              {user && selectedAddressId === null && (
+                <label className="flex items-center gap-2 text-sm cursor-pointer">
+                  <input type="checkbox" checked={saveAddress} onChange={e => setSaveAddress(e.target.checked)} className="h-4 w-4 accent-primary" />
+                  Save this address to my account for next time
+                </label>
+              )}
               <div>
                 <Label htmlFor="notes">Order Notes (optional)</Label>
                 <Textarea id="notes" name="notes" value={form.notes} onChange={handleChange} placeholder="Special delivery instructions..." />
@@ -589,7 +645,7 @@ const Checkout = () => {
                 {items.map(item => (
                   <div key={item.id} className="flex justify-between text-sm">
                     <span className="text-muted-foreground">{item.product.name} ({formatSize(item.pack.size_liters, unitOf(item.product.unit))}) × {item.quantity}</span>
-                    <span>KES {(item.pack.price * item.quantity).toLocaleString()}</span>
+                    <span>KES {(packUnitPrice(item.pack, item.quantity) * item.quantity).toLocaleString()}</span>
                   </div>
                 ))}
               </div>

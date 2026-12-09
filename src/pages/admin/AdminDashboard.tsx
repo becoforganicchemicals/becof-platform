@@ -17,6 +17,7 @@ import {
   Shield, ShieldCheck, ArrowLeft, Ban, FolderTree, Briefcase, User,
   Camera, Lock, Save, Loader2, BookOpen, Award, Mail,
   MessageSquare, ShieldAlert, Tag, Gift, Megaphone,
+  MessageCircleQuestion, Boxes, FolderDown,
 } from "lucide-react";
 import {
   Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
@@ -40,6 +41,9 @@ import AdminTestimonials from "./AdminTestimonials";
 import AdminCoupons from "./AdminCoupons";
 import AdminLoyalty from "./AdminLoyalty";
 import AdminAffiliates from "./AdminAffiliates";
+import AdminProductQuestions from "./AdminProductQuestions";
+import AdminMarketingAssets from "./AdminMarketingAssets";
+import AdminDistributorStock from "./AdminDistributorStock";
 import AdminWelcome from "@/components/admin/AdminWelcome";
 
 // Map sidebar items to permission names
@@ -47,6 +51,7 @@ const NAV_PERMISSION_MAP: Record<string, string> = {
   analytics: "analytics.manage",
   categories: "categories.manage",
   products: "products.manage",
+  questions: "products.manage",
   orders: "orders.manage",
   coupons: "coupons.manage",
   loyalty: "loyalty.manage",
@@ -56,6 +61,8 @@ const NAV_PERMISSION_MAP: Record<string, string> = {
   learn: "learn.manage",
   impact: "impact.manage",
   partners: "partners.manage",
+  "distributor-stock": "partners.manage",
+  "marketing-kit": "partners.manage",
   inbox: "inbox.manage",
   testimonials: "testimonials.manage",
 };
@@ -69,6 +76,7 @@ const AdminDashboard = () => {
     { id: "analytics", label: "Analytics", icon: BarChart3 },
     { id: "categories", label: "Categories", icon: FolderTree },
     { id: "products", label: "Products", icon: Package },
+    { id: "questions", label: "Questions", icon: MessageCircleQuestion },
     { id: "orders", label: "Orders", icon: ShoppingCart },
     { id: "coupons", label: "Coupons", icon: Tag },
     { id: "loyalty", label: "Loyalty", icon: Gift },
@@ -78,6 +86,8 @@ const AdminDashboard = () => {
     { id: "learn", label: "Learn", icon: BookOpen },
     { id: "impact", label: "Impact", icon: Award },
     { id: "partners", label: "Partners", icon: Users },
+    { id: "distributor-stock", label: "Distributor stock", icon: Boxes },
+    { id: "marketing-kit", label: "Marketing kit", icon: FolderDown },
     { id: "inbox", label: "Inbox", icon: Mail },
     { id: "testimonials", label: "Testimonials", icon: MessageSquare },
   ], []);
@@ -186,6 +196,9 @@ const AdminDashboard = () => {
       case "learn": return <AdminLearn />;
       case "impact": return <AdminImpact />;
       case "partners": return <AdminPartners />;
+      case "questions": return <AdminProductQuestions />;
+      case "distributor-stock": return <AdminDistributorStock />;
+      case "marketing-kit": return <AdminMarketingAssets />;
       case "inbox": return <AdminInbox />;
       case "testimonials": return <AdminTestimonials />;
       default: return <AdminAnalytics />;
@@ -328,7 +341,7 @@ const AdminDashboard = () => {
                 ? "Request Access"
                 : activeTab === "profile"
                   ? "My Profile"
-                  : activeTab.replace(/_/g, " ")}
+                  : activeTab.replace(/[_-]/g, " ")}
             </h2>
           </header>
           <main className="flex-1 p-6 overflow-auto">

@@ -5,7 +5,9 @@ import { fetchProductBySlug, fetchProductReviews } from "@/lib/publicData";
 import { getPrerendered } from "@/lib/prerenderData";
 import { productSchema, breadcrumbSchema, SITE_URL } from "@/lib/structuredData";
 import { DELIVERY_SUMMARY, formatKes } from "@/lib/delivery";
-import { formatSize, isPackInStock, maxPacks, pricePerUnit, sortPacks, unitOf, type PackSize } from "@/lib/packs";
+import { formatSize, isPackInStock, maxPacks, packUnitPrice, pricePerUnit, sortPacks, unitOf, type PackSize } from "@/lib/packs";
+import BulkPrices from "@/components/product/BulkPrices";
+import ProductQuestions from "@/components/product/ProductQuestions";
 import { programmesForProduct } from "@/lib/cropProgrammes";
 import PackCalculator from "@/components/product/PackCalculator";
 import { PRODUCT_BADGES } from "@/lib/productBadges";
@@ -176,7 +178,7 @@ const ProductDetail = () => {
 
   const productUrl = `${SITE_URL}/products/${product.slug}`;
   const whatsappMessage = inStock
-    ? `Hi Becof Organic Chemicals! I'd like to order:\n\n*${product.name}*\nPack size: ${formatSize(selectedPack.size_liters, unit)}\nQuantity: ${quantity}\nEstimated total: KES ${(selectedPack.price * quantity).toLocaleString()}\n\nProduct link: ${productUrl}\n\nCould you help me place this order?`
+    ? `Hi Becof Organic Chemicals! I'd like to order:\n\n*${product.name}*\nPack size: ${formatSize(selectedPack.size_liters, unit)}\nQuantity: ${quantity}\nEstimated total: KES ${(packUnitPrice(selectedPack, quantity) * quantity).toLocaleString()}\n\nProduct link: ${productUrl}\n\nCould you help me place this order?`
     : `Hi Becof Organic Chemicals! I'm interested in *${product.name}*, currently shown as out of stock on your website.\n\nProduct link: ${productUrl}\n\nCould you let me know when it'll be back, or help me arrange a custom order?`;
 
   return (
@@ -249,7 +251,10 @@ const ProductDetail = () => {
               )}
 
               <div className="flex items-baseline gap-3 flex-wrap">
-                <span className="text-3xl font-bold text-primary">{formatKes(selectedPack.price)}</span>
+                <span className="text-3xl font-bold text-primary">{formatKes(packUnitPrice(selectedPack, quantity))}</span>
+                {packUnitPrice(selectedPack, quantity) < selectedPack.price && (
+                  <span className="text-lg text-muted-foreground line-through">{formatKes(selectedPack.price)}</span>
+                )}
                 <span className="text-sm text-muted-foreground">
                   {formatSize(selectedPack.size_liters, unit)}
                   {packs.length > 1 && <> · {formatKes(pricePerUnit(selectedPack))} per {unit}</>}
@@ -289,6 +294,8 @@ const ProductDetail = () => {
                 </div>
               )}
 
+              <BulkPrices pack={selectedPack} quantity={quantity} sizeLabel={formatSize(selectedPack.size_liters, unit)} />
+
               <p className="text-muted-foreground">{product.short_description}</p>
 
               <div className="flex items-center gap-2">
@@ -300,7 +307,10 @@ const ProductDetail = () => {
                 )}
               </div>
 
-              <p className="text-sm text-muted-foreground">📦 {DELIVERY_SUMMARY}</p>
+              <p className="text-sm text-muted-foreground">
+                📦 {DELIVERY_SUMMARY}{" "}
+                <Link to="/distributors" className="text-primary hover:underline">Or find a distributor near you.</Link>
+              </p>
 
               {/* Quantity & Actions */}
               <div className="space-y-3 pt-2">
@@ -373,6 +383,8 @@ const ProductDetail = () => {
               )}
             </motion.div>
           </div>
+
+          <ProductQuestions productId={product.id} productName={product.name} />
 
           {/* Reviews */}
           {reviews.length > 0 && (
