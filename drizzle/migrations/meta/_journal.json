@@ -99,6 +99,13 @@
       "when": 1796688215828,
       "tag": "0013_tighten_new_feature_table_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796780872459,
+      "tag": "0014_private_partner_documents",
+      "breakpoints": true
     }
   ]
 }
