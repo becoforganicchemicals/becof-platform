@@ -19,7 +19,7 @@ import {
   Truck, Building2, ShoppingBag, Package, BarChart3,
   MapPin, Phone, Mail, Loader2,
   TrendingUp, DollarSign, Clock, CheckCircle,
-  User, Lock, AlertTriangle, Save, MessageSquare,
+  User, Lock, AlertTriangle, Save, MessageSquare, Boxes, FolderDown,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -29,6 +29,8 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import TestimonialForm from "@/components/TestimonialForm";
+import StockManager from "@/components/distributor/StockManager";
+import MarketingKit from "@/components/distributor/MarketingKit";
 import SEO from "@/components/SEO";
 
 const Field = ({ label, id, children }: { label: string; id?: string; children: React.ReactNode }) => (
@@ -120,7 +122,7 @@ const DistributorDashboard = () => {
     queryKey: ["distributor-products"],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from("products").select("id, name, price, images, slug, stock_quantity, short_description, unit, categories(name), product_variants (id, size_liters, price, sku, is_active)")
+        .from("products").select("id, name, price, images, slug, stock_quantity, short_description, unit, categories(name), product_variants (id, size_liters, price, sku, is_active, variant_price_tiers (min_quantity, unit_price))")
         .eq("is_published", true).order("name");
       if (error) throw error;
       return data;
@@ -312,6 +314,12 @@ const DistributorDashboard = () => {
                 <TabsTrigger value="products" className="w-full justify-start gap-2 text-sm px-3 py-2.5 data-[state=active]:bg-primary/10 data-[state=active]:text-primary">
                   <Package className="h-4 w-4" /> Products
                 </TabsTrigger>
+                <TabsTrigger value="stock" className="w-full justify-start gap-2 text-sm px-3 py-2.5 data-[state=active]:bg-primary/10 data-[state=active]:text-primary">
+                  <Boxes className="h-4 w-4" /> Stock
+                </TabsTrigger>
+                <TabsTrigger value="marketing" className="w-full justify-start gap-2 text-sm px-3 py-2.5 data-[state=active]:bg-primary/10 data-[state=active]:text-primary">
+                  <FolderDown className="h-4 w-4" /> Marketing kit
+                </TabsTrigger>
                 <TabsTrigger value="business" className="w-full justify-start gap-2 text-sm px-3 py-2.5 data-[state=active]:bg-primary/10 data-[state=active]:text-primary">
                   <Building2 className="h-4 w-4" /> Business
                 </TabsTrigger>
@@ -482,6 +490,14 @@ const DistributorDashboard = () => {
               </TabsContent>
 
               {/* ── Business Tab ── */}
+              <TabsContent value="stock" className="space-y-6">
+                <StockManager />
+              </TabsContent>
+
+              <TabsContent value="marketing" className="space-y-6">
+                <MarketingKit />
+              </TabsContent>
+
               <TabsContent value="business" className="space-y-6">
                 <Card>
                   <CardHeader>
