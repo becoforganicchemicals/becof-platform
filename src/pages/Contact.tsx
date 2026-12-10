@@ -15,7 +15,7 @@ import { functionErrorMessage } from "@/lib/functionError";
 const contactDetails = [
   { icon: Phone, label: "Call Us", value: "+254 735 283 397", sub: "Mon–Fri, 8AM–6PM EAT" },
   { icon: Mail, label: "Email Us", value: "info@becoforganic.com", sub: "We reply within 24 hours" },
-  { icon: MapPin, label: "Find Us", value: "Nairobi & Kilifi", sub: "Kenya" },
+  { icon: MapPin, label: "Find Us", value: "Ongata Rongai", sub: "Kajiado County, Kenya" },
   { icon: Clock, label: "Open Hours", value: "Mon–Fri: 8AM – 6PM", sub: "East Africa Time" },
 ];
 

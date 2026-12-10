@@ -42,7 +42,8 @@ export const organizationSchema = {
   telephone: "+254735283397",
   address: {
     "@type": "PostalAddress",
-    addressLocality: "Nairobi",
+    addressLocality: "Ongata Rongai",
+    addressRegion: "Kajiado County",
     addressCountry: "KE",
   },
   areaServed: { "@type": "Country", name: "Kenya" },

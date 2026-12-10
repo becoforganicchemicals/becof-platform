@@ -23,7 +23,7 @@ const items = [
   {
     icon: Globe2,
     title: "Sustainable Supply Chains",
-    desc: "We partner with local distributors, cooperatives, and agro-dealers to ensure our products reach the last-mile farmer. From Nairobi to Kisumu, our supply network is expanding across East Africa.",
+    desc: "We partner with local distributors, cooperatives, and agro-dealers to ensure our products reach the last-mile farmer. We deliver anywhere in Kenya, and our network of partners keeps growing.",
     stat: "Nationwide Reach",
   },
   {

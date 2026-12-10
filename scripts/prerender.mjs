@@ -179,7 +179,7 @@ const llms = `# Becof Organic Chemicals
 
 > Becof Organic Chemicals Limited is a Kenyan agri-biotechnology company that makes microbial biofertilizers, biopesticides and organic soil amendments for farmers across Kenya and beyond. Its biofertilizers are 100% natural and formulated for organic farming, and NeemShield is a neem-based botanical insecticide. Products can be ordered online at ${SITE_URL} and paid for with M-Pesa. Delivery anywhere in Kenya costs a flat KES 300 per order, and is free on orders of KES 10,000 or more.
 
-Contact: info@becoforganic.com, +254 735 283 397 (Mon–Fri, 8AM–6PM EAT). Based in Nairobi and Kilifi, Kenya.
+Contact: info@becoforganic.com, +254 735 283 397 (Mon–Fri, 8AM–6PM EAT). Based in Ongata Rongai, Kajiado County, Kenya.
 
 Returns: products contain live microorganisms, so returns are not accepted. Items that arrive damaged, wrong, or past expiry are replaced or refunded if reported within 72 hours of delivery with the order number, photos and batch number.
 

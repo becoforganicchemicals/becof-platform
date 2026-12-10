@@ -72,7 +72,7 @@ const brandHeader = `
 const brandFooter = `
   <div style="background:#f1f5f9;padding:16px 32px;border-radius:0 0 12px 12px;text-align:center;">
     <p style="color:#94a3b8;font-size:12px;font-family:sans-serif;margin:0;">
-      © ${new Date().getFullYear()} Becof Organic Chemicals Limited · Nairobi & Kilifi, Kenya<br/>
+      © ${new Date().getFullYear()} Becof Organic Chemicals Limited · Ongata Rongai, Kajiado County, Kenya<br/>
       <a href="https://www.becoforganicchemicals.com" style="color:#16a34a;">www.becoforganicchemicals.com</a>
     </p>
   </div>
