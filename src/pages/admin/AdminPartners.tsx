@@ -13,6 +13,7 @@ import { useToast } from "@/hooks/use-toast";
 import { generateTempPassword } from "@/lib/password";
 import { functionErrorMessage } from "@/lib/functionError";
 import { formatLocation, parseLocation } from "@/lib/geo";
+import { isLegacyCertificate, moveLegacyCertificates, openCertificate } from "@/lib/partnerDocuments";
 import {
     Users, Building2, ChevronDown, ChevronUp, Search, RefreshCw,
     CheckCircle, XCircle, Clock, Eye, Mail, Plus, Pencil, Trash2,
@@ -95,6 +96,8 @@ const AdminPartners = () => {
     const [savingProfile, setSavingProfile] = useState(false);
     const [selectedProducts, setSelectedProducts] = useState<string[]>([]);
 
+    const [movingCerts, setMovingCerts] = useState(false);
+
     /* ─── Queries ─── */
     const { data: applications = [], isLoading: appsLoading, refetch: refetchApps } = useQuery({
         queryKey: ["admin-partner-applications"],
@@ -119,6 +122,27 @@ const AdminPartners = () => {
             return data as PartnerProfile[];
         },
     });
+
+    /* ─── Certificates still in the old public folder (before migration 0014) ─── */
+    const legacyCertCount = applications.filter(a => a.business_reg_cert_url && isLegacyCertificate(a.business_reg_cert_url)).length;
+    const moveCertificates = async () => {
+        setMovingCerts(true);
+        try {
+            const r = await moveLegacyCertificates(applications);
+            logAdminActivity({ action: "UPDATE", targetTable: "distributor_applications", afterData: { certificates_moved: r.moved, failed: r.failed, public_files_deleted: r.removed } });
+            if (r.failed) {
+                toast({ title: `${r.moved} moved, ${r.failed} could not be moved`, description: "Nothing was deleted from public storage. Please try again, or ask for help.", variant: "destructive" });
+            } else if (r.left) {
+                toast({ title: `${r.moved} certificates moved`, description: `${r.left} old public files could not be deleted. Ask Lovable to delete the partner-assets/certs folder.`, variant: "destructive" });
+            } else {
+                toast({ title: `${r.moved} certificates moved to private storage ✓`, description: `${r.removed} public files deleted.` });
+            }
+        } catch (e) {
+            toast({ title: "Moving certificates failed", description: e instanceof Error ? e.message : "Please try again.", variant: "destructive" });
+        }
+        setMovingCerts(false);
+        refetchApps();
+    };
 
     /* ─── Filters ─── */
     const filteredApps = applications.filter(a => {
@@ -412,6 +436,18 @@ const AdminPartners = () => {
                         </Select>
                     </div>
 
+                    {legacyCertCount > 0 && (
+                        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-warning/20 bg-warning/10 p-4 text-sm">
+                            <p>
+                                {legacyCertCount === 1 ? "1 certificate is" : `${legacyCertCount} certificates are`} still in public storage,
+                                where anyone with the link can open {legacyCertCount === 1 ? "it" : "them"}. Move them to private storage (one time only).
+                            </p>
+                            <Button size="sm" onClick={moveCertificates} disabled={movingCerts} className="gap-2">
+                                <Upload className="h-3.5 w-3.5" /> {movingCerts ? "Moving…" : "Move to private storage"}
+                            </Button>
+                        </div>
+                    )}
+
                     <Card className="border-border">
                         <CardHeader className="border-b border-border py-4">
                             <CardTitle className="text-base">Distributor Applications ({filteredApps.length})</CardTitle>
@@ -491,10 +527,12 @@ const AdminPartners = () => {
                                                 </div>
 
                                                 {app.business_reg_cert_url && (
-                                                    <a href={app.business_reg_cert_url} target="_blank" rel="noopener noreferrer"
+                                                    <button type="button"
+                                                        onClick={() => openCertificate(app.business_reg_cert_url!).catch(() =>
+                                                            toast({ title: "Couldn't open the certificate", description: "Please try again.", variant: "destructive" }))}
                                                         className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline">
                                                         <FileText className="h-3.5 w-3.5" /> View Business Registration Certificate
-                                                    </a>
+                                                    </button>
                                                 )}
 
                                                 {app.admin_notes && (

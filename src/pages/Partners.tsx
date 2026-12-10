@@ -13,6 +13,7 @@ import { trackMetaEvent } from "@/lib/metaPixel";
 import { fetchPartnerProfiles } from "@/lib/publicData";
 import { getPrerendered } from "@/lib/prerenderData";
 import { isValidEmail, trimmedLength } from "@/lib/validation";
+import { uploadCertificate } from "@/lib/partnerDocuments";
 import {
   CheckCircle, TrendingUp, Globe, Award,
   MapPin, Phone, Mail, ExternalLink, Building2,
@@ -111,13 +112,6 @@ const Partners = () => {
     return null;
   };
 
-  const uploadCert = async (file: File) => {
-    const name = `certs/${Date.now()}-${file.name.replace(/\s+/g, "-")}`;
-    const { error } = await supabase.storage.from("partner-assets").upload(name, file);
-    if (error) return null;
-    return supabase.storage.from("partner-assets").getPublicUrl(name).data.publicUrl;
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.full_name || !form.email || !form.phone || !form.applicant_type || !form.county || !form.motivation || !certFile) {
@@ -142,7 +136,8 @@ const Partners = () => {
     if (fileProblem) { toast.error(fileProblem); return; }
     setSubmitting(true);
 
-    const business_reg_cert_url = await uploadCert(certFile);
+    // Private storage: only Becof admins can open it (see lib/partnerDocuments.ts).
+    const business_reg_cert_url = await uploadCertificate(certFile);
     if (!business_reg_cert_url) {
       toast.error("Your certificate could not be uploaded. Please check the file and try again.");
       setSubmitting(false); return;

@@ -65,6 +65,12 @@ CREATE POLICY "Partner managers delete partner assets" ON storage.objects
   FOR DELETE TO authenticated
   USING (bucket_id = 'partner-assets' AND public.is_partner_manager(auth.uid()));
 
+-- Older rules that let anyone list or upload files in partner-assets, and let
+-- any signed-in user write to a folder named after their user id (unused).
+DROP POLICY IF EXISTS "Public read partner assets" ON storage.objects;
+DROP POLICY IF EXISTS "Anyone can upload application docs" ON storage.objects;
+DROP POLICY IF EXISTS "storage_distributor_partner_assets" ON storage.objects;
+
 -- ── distributor_applications ─────────────────────────────────────────────
 -- New applications must point at an uploaded certificate in the private
 -- bucket, not at an arbitrary web address an admin would then click.
