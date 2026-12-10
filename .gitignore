@@ -27,3 +27,5 @@ dist-ssr
 .env.local
 .env.*.local
 supabase/.temp/
+# Supabase function secrets for the backend move (never commit)
+supabase/.env.secrets
